@@ -1,0 +1,944 @@
+% ============================================================
+% IR PARKING: SISTEMA DE VAGAS DE ESTACIONAMENTO
+% TCC - Engenharia de Computação - IFCE Campus Fortaleza
+% Classe: abntex2 (normas ABNT)
+% Compilar: latexmk -pdf main.tex   (ou pdflatex + bibtex + pdflatex x2)
+% ============================================================
+\documentclass[12pt, openright, oneside, a4paper, brazil]{abntex2}
+
+\usepackage{times}                 % fonte Times (padrão ABNT)
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{indentfirst}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{fancyvrb}              % blocos de código (JSON)
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[alf]{abntex2cite}      % citações autor-data
+
+\setlist[itemize]{topsep=2pt, itemsep=2pt}
+
+% ---------- dados do trabalho ----------
+\titulo{IR PARKING: SISTEMA DE VAGAS DE ESTACIONAMENTO}
+\autor{ANTONIO LEONARDO BRITO DE SOUZA \\ PAULO VICTOR COSMO BATISTA \\ YURI MATEUS SANTIAGO}
+\local{FORTALEZA}
+\data{2024}
+\orientador{Prof. Me. Anaxágoras Maia Girão}
+\instituicao{INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DO CEARÁ \\ IFCE CAMPUS FORTALEZA \\ ENGENHARIA DE COMPUTAÇÃO}
+\tipotrabalho{Trabalho de Conclusão de Curso}
+\preambulo{Trabalho de Conclusão de Curso apresentado ao Curso de Bacharelado em Engenharia da Computação do Instituto Federal de Educação, Ciência e Tecnologia do Ceará - IFCE - Campus Fortaleza como requisito parcial para obtenção do Título de Bacharel em Engenharia da Computação.}
+
+\hypersetup{
+  pdftitle={\imprimirtitulo},
+  pdfauthor={Antonio Leonardo Brito de Souza; Paulo Victor Cosmo Batista; Yuri Mateus Santiago},
+  pdfkeywords={Sistema de estacionamento inteligente; Sensor infravermelho; Dashboard web; IoT; Placa de circuito impresso (PCI)},
+  colorlinks=false, hidelinks, bookmarksdepth=3
+}
+
+% ---------- macros auxiliares ----------
+% \figura{arquivo}{largura (fração de \textwidth)}{legenda}{rótulo}{fonte}
+\newcommand{\figura}[5]{%
+  \begin{figure}[htb]
+    \caption{#3}\label{#4}
+    \centering
+    \includegraphics[width=#2\textwidth]{figuras/#1}
+    \fonte{#5}
+  \end{figure}}
+
+% nomes de endpoints / identificadores em fonte monoespaçada
+\newcommand{\ep}[1]{\texttt{\detokenize{#1}}}
+
+% separador entre endpoints da API
+\newcommand{\sepep}{\par\Needspace{9\baselineskip}\vspace{4pt}\noindent\rule{\textwidth}{0.4pt}\par\vspace{2pt}}
+
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1.25cm}
+\setlrmarginsandblock{3cm}{2cm}{*}
+\setulmarginsandblock{3cm}{2cm}{*}
+\checkandfixthelayout
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+% ============================================================
+% ELEMENTOS PRÉ-TEXTUAIS
+% ============================================================
+\pretextual
+
+% ---------- Capa ----------
+\begin{capa}
+  \begin{center}
+    \includegraphics[height=2.6cm]{figuras/logo_ifce.png}\par\vspace{0.4cm}
+    {\ABNTEXchapterfont\bfseries INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DO CEARÁ}\par
+    {\ABNTEXchapterfont\bfseries IFCE CAMPUS FORTALEZA}\par
+    {\ABNTEXchapterfont\bfseries ENGENHARIA DE COMPUTAÇÃO}\par
+    \vspace{2.2cm}
+    {\ABNTEXchapterfont\bfseries ANTONIO LEONARDO BRITO DE SOUZA}\par
+    {\ABNTEXchapterfont\bfseries PAULO VICTOR COSMO BATISTA}\par
+    {\ABNTEXchapterfont\bfseries YURI MATEUS SANTIAGO}\par
+    \vspace{3.2cm}
+    {\ABNTEXchapterfont\bfseries\large IR PARKING:}\par
+    {\ABNTEXchapterfont\bfseries\large SISTEMA DE VAGAS DE ESTACIONAMENTO}\par
+    \vfill
+    {\ABNTEXchapterfont\bfseries FORTALEZA}\par
+    {\ABNTEXchapterfont\bfseries 2024}\par
+  \end{center}
+\end{capa}
+
+% ---------- Folha de rosto ----------
+\imprimirfolhaderosto*
+
+% ---------- Folha de aprovação ----------
+\begin{folhadeaprovacao}
+  \begin{center}
+    {\ABNTEXchapterfont\bfseries\large ANTONIO LEONARDO BRITO DE SOUZA}\par
+    {\ABNTEXchapterfont\bfseries\large PAULO VICTOR COSMO BATISTA}\par
+    {\ABNTEXchapterfont\bfseries\large YURI MATEUS SANTIAGO}\par
+    \vspace*{\fill}
+    {\ABNTEXchapterfont\bfseries\large IR PARKING:}\par
+    {\ABNTEXchapterfont\bfseries\large SISTEMA DE VAGAS DE ESTACIONAMENTO}
+    \vspace*{\fill}
+  \end{center}
+
+  \hspace{.45\textwidth}
+  \begin{minipage}{.5\textwidth}
+    \SingleSpacing\small
+    Trabalho de Conclusão de Curso aprovado pela Banca Examinadora para obtenção do Título de Bacharel em Engenharia da Computação, no Curso de Bacharelado em Engenharia da Computação do Instituto Federal de Educação, Ciência e Tecnologia do Ceará - IFCE - Campus Fortaleza.
+  \end{minipage}
+  \vspace*{\fill}
+
+  \noindent Aprovado em: \underline{\hspace{1.8cm}}/\underline{\hspace{1.8cm}}/\underline{\hspace{2.6cm}}
+
+  \vspace{0.6cm}
+  \begin{center}
+    {\ABNTEXchapterfont\bfseries BANCA EXAMINADORA}
+  \end{center}
+  \vspace{0.4cm}
+
+  \begin{center}
+    \SingleSpacing
+    \rule{\textwidth}{0.4pt}\\
+    Prof. Me. Anaxágoras Maia Girão (Orientador)\\
+    {\small Instituto Federal de Educação, Ciência e Tecnologia do Ceará - Campus Fortaleza.}\par
+    \vspace{0.9cm}
+    \rule{\textwidth}{0.4pt}\\
+    Prof. Dr. João Batista Bezerra Frota\\
+    {\small Instituto Federal de Educação, Ciência e Tecnologia do Ceará - Campus Fortaleza.}\par
+    \vspace{0.9cm}
+    \rule{\textwidth}{0.4pt}\\
+    Prof. Dr. Joacillo Luz Dantas\\
+    {\small Instituto Federal de Educação, Ciência e Tecnologia do Ceará - Campus Fortaleza.}\par
+  \end{center}
+\end{folhadeaprovacao}
+
+% ---------- Agradecimentos ----------
+\begin{agradecimentos}
+Agradecemos ao Instituto Federal de Educação, Ciência e Tecnologia do Ceará e ao curso de Engenharia de Computação, bem como a todo o seu corpo docente, por fornecerem a base acadêmica necessária para a realização deste trabalho.
+
+Manifestamos nossa profunda gratidão ao Professor Me. Anaxágoras Maia Girão por sua orientação valiosa, paciência e dedicação ao longo do desenvolvimento deste estudo, contribuindo significativamente para sua conclusão.
+
+Também estendemos nossos agradecimentos ao Instituto Iracema de Pesquisa e Inovação, pelo fornecimento dos recursos indispensáveis à execução desta pesquisa, bem como pelo suporte técnico e colaboração de seus integrantes como: Carlos Wagner Costa Vieira, João Batista Bezerra Frota, Joacillo Luz Dantas, Tiago Lessa Garcia, Bruno Rafael de Oliveira Martins, João Pedro Sales Ximenes, Pedro D'Lucca de Melo Mendes, Ruben Saulo Dote Paes, Tales Rodrigues da Costa Sales Rios, Marcos Heitor Lima Oliveira, Lucas Wagner Fernandes, Yohane Cavalcante Xavier e Larissa Maria Lima de Holanda, que foram fundamentais para o progresso do projeto.
+
+Por fim, expressamos nossa sincera gratidão às nossas famílias, pelo apoio incondicional, incentivo contínuo e confiança depositada em nossa capacidade em cada etapa desta jornada.
+\end{agradecimentos}
+
+% ---------- Resumo ----------
+\begin{resumo}
+Este trabalho apresenta o desenvolvimento de um sistema de estacionamento inteligente baseado na detecção de luz infravermelha refletida, integrado a um dashboard web para monitoramento em tempo real das vagas. Foram realizados testes experimentais com diferentes circuitos e algoritmos em uma protoboard, avaliando a capacidade de detecção do sensor em superfícies de diferentes cores, simulando veículos claros e escuros. Os resultados demonstraram que superfícies claras refletem mais o sinal infravermelho, enquanto superfícies escuras reduzem significativamente a resposta do sensor, mas ainda permitem uma detecção confiável. A partir do protótipo desenvolvido na protoboard, foi projetada uma placa de circuito impresso e uma case em impressão 3D para acomodar o sistema. O protótipo final utiliza a placa de desenvolvimento DOIT ESP32 DevKit V1, equipada com o microcontrolador ESP-WROOM-32, que oferece diversos recursos integrados, incluindo gravação via micro USB. O sistema foi desenvolvido utilizando a IDE PlatformIO no VSCode, em conjunto com o framework ESP-IDF e o sistema operacional em tempo real FreeRTOS. O sistema opera com sensores infravermelhos emissores e receptores, utilizando modulação por largura de pulso (PWM) para controle da intensidade do LED emissor. A comunicação entre os dispositivos segue a topologia RS485, conectados em barramento por meio de conectores RJ45. Para integração com a web, foi adotado o protocolo CoAP (Constrained Application Protocol), implementado por meio de uma API de comunicação e um sistema de notificações. Foi desenvolvido um sistema web baseado em IoT, utilizando Next.js e integrado a um servidor Node.js, para gerenciar a configuração do controlador de borda via Wi-Fi e fornecer aos usuários informações sobre a ocupação das vagas de estacionamento em um dashboard intuitivo. O sistema web utiliza a API de comunicação para receber dados e emprega WebSocket para garantir as atualizações, permitindo que todos os usuários acessem dados atualizados em tempo real a partir de um servidor central. A interface do dashboard foi desenvolvida com Tailwind CSS, garantindo um design responsivo e adaptável a diferentes dispositivos, incluindo smartphones.
+
+\vspace{\onelineskip}
+\noindent\textbf{Palavras-chave}: Sistema de estacionamento inteligente; Sensor infravermelho; Dashboard web; IoT; Placa de circuito impresso (PCI).
+\end{resumo}
+
+% ---------- Sumário ----------
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+% ============================================================
+% ELEMENTOS TEXTUAIS
+% ============================================================
+\textual
+
+% ------------------------------------------------------------
+\chapter{INTRODUÇÃO}
+% ------------------------------------------------------------
+A automação de estacionamentos têm sido amplamente explorada por meio de diferentes tecnologias, como sensores ultrassônicos e câmeras, que monitoram a ocupação das vagas. No entanto, essas soluções apresentam desafios significativos, como alto custo de implementação, maior consumo de energia e necessidade frequente de manutenção. Segundo \citeonline{assumpcao2024}, sensores ultrassônicos possuem limitações de alcance, especialmente em grandes estacionamentos, e cada vaga necessita de um sensor individual, o que aumenta os custos e dificulta a escalabilidade. Ademais, esses sensores podem sofrer degradação devido a variações ambientais e exigem calibração periódica. Já os sistemas baseados em câmeras, conforme apontado por \citeonline{assumpcao2024}, demandam um investimento inicial maior em equipamentos, além da necessidade de uma equipe qualificada para implementação e manutenção. Além disso, exigem alto poder de processamento e são suscetíveis a interferências causadas por condições de iluminação adversas.
+
+Diante dessas limitações, este trabalho propõe uma abordagem inovadora para a detecção de vagas, utilizando um sensor baseado na reflexão de luz infravermelha. Esse sistema se destaca por sua eficiência, baixo custo e maior confiabilidade operacional, reduzindo significativamente a necessidade de manutenção. Para mais, a comunicação entre os sensores é realizada por meio de uma arquitetura controlador-trabalhador, na qual apenas o dispositivo controlador de borda coordena as atualizações de todas as vagas conectadas a ele. Dessa forma, somente esse dispositivo precisa estar conectado à rede, centralizando as informações e otimizando a infraestrutura do sistema.
+
+\figura{fig01.png}{1.0}{Fluxograma do Sistema}{f01}{Imagem dos Autores.}
+
+Cada dispositivo consiste em um LED emissor e um receptor infravermelho, que operam por meio do princípio da reflexão: o feixe de luz infravermelha emitido reflete na superfície de um veículo estacionado e retorna ao receptor, permitindo a detecção da presença do automóvel. \citeonline{abdkadir2020} argumentam que um dispositivo que dispõe de um emissor e receptor infravermelho é o sensor que mais se encaixa para a detecção de presença de veículos em ambientes fechados. Além disso, o sistema conta com um LED RGB, que fornece uma indicação visual do status da vaga: quando a vaga está ocupada, o LED exibe a cor vermelha e quando livre, exibe a cor verde, facilitando a identificação das vagas disponíveis.
+
+Os dispositivos são distribuídos nas vagas de estacionamento e conectados por meio de uma rede RS485, garantindo comunicação e alimentação eficiente entre os dispositivos. O dispositivo controlador de borda atua como um nó de comunicação com a web, utilizando o protocolo CoAP (\textit{Constrained Application Protocol}) para enviar os dados coletados de todos os dispositivos a um dashboard online. Dessa forma, o sistema permite o monitoramento remoto da ocupação do estacionamento, proporcionando uma solução de baixo custo e fácil implementação para a gestão inteligente de vagas.
+
+O sistema web é composto por um dashboard interativo que exibe informações em tempo real, recebidas diretamente do dispositivo IoT (controlador de borda). Esse controlador IoT é responsável por monitorar, processar e transmitir dados dos sensores e dispositivos conectados, garantindo atualizações contínuas e uma visualização dinâmica para o usuário. Além do monitoramento em tempo real, o dashboard permite a configuração remota e personalizada dos dispositivos do sistema por meio de uma API de comunicação, possibilitando ajustes operacionais de forma intuitiva e eficiente. Dessa maneira, o sistema não apenas otimiza a gestão da infraestrutura monitorada, mas também fortalece sua integração com a Internet das Coisas (IoT), proporcionando controle total e monitoramento contínuo em um ambiente conectado.
+
+% ------------------------------------------------------------
+\chapter{OBJETIVOS}
+% ------------------------------------------------------------
+Para o desenvolvimento deste projeto, é fundamental estabelecer objetivos claros que orientem a concepção e implementação do sistema. Assim, definem-se os objetivos gerais, que abrangem a finalidade principal do trabalho, e os objetivos específicos, que detalham as etapas e funcionalidades essenciais para a sua concretização. A seguir, são apresentados os objetivos que nortearam o desenvolvimento do sistema.
+
+\section{Objetivos Gerais}
+\begin{itemize}
+  \item Implementar um sistema confiável de detecção de veículos em vagas de estacionamento utilizando sensores de emissor e receptor infravermelho.
+  \item Desenvolver uma sinalização visual intuitiva para indicar o estado de ocupação da vaga.
+  \item Criar um protocolo de comunicação eficiente entre sensores para permitir a troca de informações entre dispositivos de diferentes vagas.
+  \item Desenvolver uma API de comunicação baseada no protocolo CoAP para integrar o controlador de borda ao sistema web, garantindo uma transmissão eficiente e confiável de dados.
+  \item Desenvolver uma interface web com um dashboard interativo, permitindo a visualização em tempo real do status das vagas.
+  \item Desenvolver a configuração da rede Wi-Fi do controlador de borda, bem como os parâmetros de potência e taxa de acerto dos dispositivos, por meio do software web.
+\end{itemize}
+
+\section{Objetivos Específicos}
+\begin{itemize}
+  \item Projetar e desenvolver o circuito infravermelho com emissor e receptor, seguindo as especificações da documentação dos componentes, garantindo o alcance necessário para a detecção do veículo.
+  \item Implementar um firmware que transmita um código único através do emissor infravermelho, assegurando a integridade e validade do sinal recebido pelo receptor.
+  \item Desenvolver um firmware configurável que permita ajustar a potência do emissor infravermelho e a taxa de acerto do dispositivo, garantindo a persistência dessas configurações mesmo após reinicializações.
+  \item Criar um mecanismo de armazenamento e recuperação de dados na memória flash do dispositivo, possibilitando a persistência das configurações e registros relevantes.
+  \item Desenvolver um algoritmo de detecção de ocupação, contabilizando a quantidade de sinais infravermelhos válidos recebidos para marcar a vaga como ocupada, e identificando a ausência do sinal por um período específico para alterá-la para livre.
+  \item Projetar o circuito do LED RGB com base nas especificações do componente para indicação visual do estado da vaga.
+  \item Implementar um firmware de controle do LED RGB, alterando sua cor conforme o status da vaga (livre ou ocupada).
+  \item Desenvolver o circuito de comunicação baseado no protocolo RS485, garantindo a integridade da troca de informações entre os dispositivos conectados ao barramento.
+  \item Criar um firmware para comunicação entre dispositivos via RS485, estabelecendo um protocolo eficiente para a transmissão de dados.
+  \item Implementar um serviço mDNS no firmware do controlador de borda, permitindo sua descoberta automática na rede.
+  \item Desenvolver um modo de configuração via \textit{Access Point} (AP), permitindo que o controlador de borda seja acessado pelo sistema web para configuração da rede Wi-Fi.
+  \item Criar um gerenciador de rede Wi-Fi que permita a transição do controlador de borda do modo \textit{Access Point} para \textit{Station}, armazenando e recuperando as credenciais da rede configurada mesmo após reinicializações.
+  \item Desenvolver um servidor CoAP no controlador de borda, implementando os endpoints da API de comunicação.
+  \item Criar um mecanismo de notificação periódica no firmware, enviando atualizações sobre o estado das vagas para o sistema web em intervalos regulares.
+  \item Desenvolver uma API cliente CoAP para integração eficiente entre dispositivos IoT e o dashboard web.
+  \item Implementar uma rota WebSocket para comunicação bidirecional em tempo real, permitindo atualizações instantâneas no dashboard.
+  \item Criar o design das telas do software, garantindo uma interface intuitiva, responsiva e alinhada à experiência do usuário.
+  \item Construir a UI e as rotas do software web, organizando a navegação e a interação entre os módulos do sistema.
+  \item Implementar a descoberta de serviço mDNS para identificação automática dos dispositivos na rede, facilitando a conexão e configuração.
+  \item Desenvolver a interface para configuração Wi-Fi, permitindo a configuração do controlador de borda à rede via web.
+\end{itemize}
+
+% ------------------------------------------------------------
+\chapter{METODOLOGIA}
+% ------------------------------------------------------------
+O desenvolvimento deste trabalho seguiu uma abordagem estruturada para projetar, implementar e testar um sistema de estacionamento inteligente baseado em sensores infravermelhos e comunicação web. A metodologia adotada compreendeu desde a concepção inicial do hardware e firmware até a implementação do software de monitoramento e a validação do sistema em condições experimentais.
+
+% ======================== 3.1 ========================
+\section{Desenvolvimento do Protótipo na Protoboard}
+O desenvolvimento do sistema teve início com a construção e testes na protoboard, possibilitando a experimentação e validação dos componentes essenciais para o projeto. Foram realizados estudos detalhados dos sensores infravermelhos e outros componentes eletrônicos, além da análise de diferentes configurações de circuitos até a definição de um modelo final que garantisse um bom alcance e alta repetibilidade nos testes.
+
+Durante essa fase, foram conduzidos experimentos para avaliar o desempenho do sistema em diferentes condições, considerando fatores como a distância de detecção e a influência das cores dos veículos na reflexão do sinal infravermelho. Além disso, foi projetado um invólucro protetivo para o sensor, visando maior estabilidade e confiabilidade dos resultados.
+
+Todos esses passos foram fundamentais para o aprimoramento do sistema e serviram de base para a transição do protótipo na protoboard para o desenvolvimento da PCI. A seguir, são apresentados os detalhes de cada uma dessas etapas.
+
+\subsection{Estudo do Receptor Infravermelho}
+O receptor infravermelho escolhido para o projeto foi o TSOP4838, um sensor amplamente utilizado em aplicações de comunicação sem fio por infravermelho, como controles remotos e sensores de proximidade. Esse módulo integrado possui um fotodiodo, um amplificador e um circuito de demodulação, permitindo a detecção eficiente de sinais IR modulados \cite{vishaytsop}.
+
+Sua operação é baseada na recepção de sinais modulados na frequência de 38 kHz, filtrando interferências indesejadas e aceitando apenas pulsos de luz infravermelha nessa frequência, garantindo maior precisão e confiabilidade na detecção.
+
+\figura{fig02.png}{0.45}{Receptor infravermelho TSOP4838}{f02}{Documentação do TSOP4838, Vishay Intertechnology, 2022.}
+
+\subsection{Estudo do LED Emissor Infravermelho}
+O emissor infravermelho selecionado para o projeto foi o LED TSAL6200, ilustrado na Figura~\ref{f03}. Projetado especificamente para aplicações de transmissão de infravermelho, esse LED opera em um comprimento de onda de aproximadamente 940 nm, proporcionando alta eficiência na emissão de luz.
+
+\figura{fig03.png}{0.45}{Led infravermelho TSAL6200}{f03}{Documentação do TSAL6200, Vishay Intertechnology, 2014.}
+
+Para controlar a transmissão do sinal na frequência de 38 kHz, foi utilizada a técnica de modulação por largura de pulso (\textit{Pulse Width Modulation} -- PWM). Segundo \citeonline{pramod2023}, o PWM consiste na geração de um sinal periódico, geralmente quadrado, em que a duração do estado ativo (nível lógico alto) é ajustada em relação ao período total do sinal. Esse ajuste, conhecido como \textit{duty cycle}, permite a regulação da potência média fornecida ao LED, possibilitando o controle do alcance do sinal infravermelho. Essa técnica é amplamente empregada em eletrônica e engenharia para o controle eficiente de potência em diversas aplicações, como acionamento de motores, ajuste de brilho de LEDs e regulação térmica em resistores.
+
+\subsection{Construção do Primeiro Circuito da Protoboard}
+Inicialmente, o sistema foi projetado para operar com uma alimentação de 5V para o LED infravermelho, permitindo que uma corrente maior do que a fornecida diretamente pelo ESP fosse entregue ao emissor. Essa abordagem visava aumentar o alcance da emissão do sinal infravermelho. Para isso, foi utilizado um transistor Darlington TIP122 no circuito, atuando como uma chave eletrônica para controlar o acionamento do LED. Enquanto isso, o receptor TSOP4838 foi alimentado diretamente com 3,3V, enviando o sinal processado ao microcontrolador ESP.
+
+No entanto, durante os testes iniciais, foi observado um comportamento instável no funcionamento do sensor, com uma quantidade significativa de ruídos interferindo na precisão das leituras. Esses ruídos resultavam em medições inconsistentes e, em alguns casos, na falha na detecção da reflexão infravermelha. Além disso, o alcance do sensor mostrou-se extremamente limitado, mesmo ao testar a reflexão em superfícies altamente reflexivas.
+
+\figura{fig04.png}{0.75}{Primeiro Circuito do Sensor Infravermelho}{f04}{Imagem dos Autores.}
+
+\subsection{Construção do Circuito Final da Protoboard}
+Diante dos problemas observados, foi realizada uma revisão no circuito do sensor infravermelho, o que resultou em ajustes importantes na configuração do sistema. O transistor Darlington TIP122 foi removido, e a alimentação do LED emissor foi reduzida para 3,3V, otimizando o consumo de energia e removendo um componente do circuito. Além disso, foi incorporado um filtro RC no circuito do TSOP4838, conforme recomendado na documentação do componente, que fornece um circuito exemplo para mitigar ruídos indesejados. Essas modificações resultaram em um funcionamento mais estável e confiável do sensor, proporcionando medições mais precisas e consistentes, com uma redução significativa nas interferências externas.
+
+\figura{fig05.jpg}{0.75}{Circuito Final da Protoboard}{f05}{Imagem dos Autores.}
+
+\subsection{Desenvolvimento do Envoltório Protetor}
+No circuito montado na protoboard, foi utilizado um tubo termorretrátil para garantir que a luz infravermelha emitida pelo LED não escapasse pelas laterais, assegurando que o receptor apenas captasse a luz refletida. Durante os testes, observou-se que qualquer variação na angulação entre o LED e o receptor afetava consideravelmente a distância de reflexão, comprometendo a repetibilidade dos testes. Para resolver essa questão, foi desenvolvido um envoltório que isolou os sensores e os posicionou de forma fixa, mantendo um ângulo de reflexão constante. Isso permitiu a realização de testes mais precisos e repetíveis, garantindo maior confiabilidade nos resultados obtidos.
+
+\figura{fig06.jpg}{0.7}{Circuito Montado na Protoboard}{f06}{Imagem dos Autores.}
+
+\figura{fig07.png}{0.55}{Envoltório para o Emissor e Receptor}{f07}{Imagem dos Autores.}
+
+O envoltório foi projetado utilizando o Fusion, um software CAD (\textit{Computer-Aided Design}) desenvolvido pela Autodesk. O Fusion integra diversas ferramentas de design, engenharia e fabricação, permitindo a criação de modelos tridimensionais precisos e detalhados \cite{autodesk}. O envoltório foi impresso em uma impressora 3D de filamento, utilizando 100\% de preenchimento. Essa decisão foi tomada após observar que, com preenchimentos menores, o receptor conseguia detectar o emissor através do envoltório, comprometendo os testes. O preenchimento total garantiu uma barreira sólida, evitando interferências e assegurando a confiabilidade das medições.
+
+\figura{fig08.jpg}{0.7}{Circuito Montado na Protoboard com Envoltório}{f08}{Imagem dos Autores.}
+
+\subsection{Testes de Reflexão e Validação}
+Com a versão final do protótipo na protoboard construída deu-se início aos testes de reflexão. Nessa fase, o sensor foi estável e os testes foram conduzidos para avaliar sua capacidade de detectar a reflexão do feixe infravermelho em diversas superfícies, com o objetivo de assegurar a precisão e a estabilidade do sistema. As medições realizadas permitiram uma análise detalhada do comportamento do sensor em diferentes condições, possibilitando o ajuste dos parâmetros necessários para otimizar seu desempenho.
+
+Os testes foram realizados utilizando um algoritmo que transmite uma sequência UART composta por 100 caracteres ASCII ``U'' (01010101). Após a emissão, o sistema verificava quantos desses caracteres foram corretamente detectados pelo receptor, permitindo a contagem das reflexões recebidas. Esse padrão possibilita ajustar dinamicamente a quantidade mínima de caracteres ``U'' necessários para que o dispositivo reconheça um sinal refletido como válido, garantindo maior flexibilidade e precisão na detecção do automóvel.
+
+\figura{fig09.png}{0.95}{Fluxograma da Taxa de Acerto do Dispositivo}{f09}{Imagem dos Autores.}
+
+Considerando as cores típicas de veículos e o comportamento do sensor infravermelho, foram selecionados dois tipos de anteparos para os testes: um claro e um escuro. O anteparo claro representa a superfície de um carro de cor clara, que reflete mais luz e proporciona condições ideais para o funcionamento do sensor. Já o anteparo escuro simula uma superfície preta, que absorve a maior parte da luz infravermelha, configurando o cenário mais desafiador para a detecção.
+
+Para a realização dos testes, uma trena foi posicionada no chão, servindo como referência para medir a distância entre o sensor e o anteparo. O anteparo foi gradualmente afastado do sensor, registrando-se a distância na qual o LED indicador se apagava, sinalizando a perda do sinal refletido. Esse procedimento permitiu avaliar a influência da cor da superfície na detecção infravermelha, levando em conta tanto a capacidade de reflexão do material quanto o \textit{duty cycle} selecionado para o emissor.
+
+\subsection{Análise dos Resultados do Protótipo na Protoboard}
+Os resultados dos testes experimentais, conduzidos com os dois tipos de anteparos (claro e escuro), são apresentados nas Figuras~\ref{f10} e~\ref{f11}. Essas figuras ilustram as distâncias em que o LED indicador se apagou, em função do \textit{duty cycle} selecionado para cada anteparo. A análise desses dados evidencia a diferença significativa na capacidade de reflexão entre as superfícies testadas, demonstrando como a cor do anteparo influencia a detecção do sinal infravermelho. Além disso, os resultados confirmam a viabilidade da configuração da potência do emissor por meio do ajuste do \textit{duty cycle}, permitindo maior flexibilidade na calibração do sistema para diferentes cenários de uso.
+
+\figura{fig10.png}{0.85}{Gráfico de Reflexão na Cartolina Clara}{f10}{Imagem dos Autores.}
+
+\figura{fig11.png}{0.85}{Gráfico de Reflexão na Cartolina Escura}{f11}{Imagem dos Autores.}
+
+\figura{fig12.png}{0.85}{Gráfico de Reflexão nas Duas Cartolinas}{f12}{Imagem dos Autores.}
+
+A Figura~\ref{f10} apresenta uma análise comparativa entre os dois tipos de anteparos testados: claro e escuro. O anteparo claro mostrou um desempenho significativamente superior em termos de reflexão do sinal infravermelho, alcançando distâncias máximas de cerca de 313 cm com \textit{duty cycle} de 50\%. Em contraste, o anteparo escuro teve um alcance reduzido, atingindo aproximadamente 210 cm com o mesmo \textit{duty cycle}. Ao observar os dados é possível calcular que em média a reflexão no anteparo escuro é 60\% da reflexão do anteparo claro para os mesmos valores de \textit{duty cycle}.
+
+% ======================== 3.2 ========================
+\section{Desenvolvimento do Protótipo na PCI}
+Após a validação do circuito na protoboard e a realização dos testes experimentais que garantiram o funcionamento confiável do sistema, iniciou-se a etapa de desenvolvimento da placa de circuito impresso (PCI). Essa transição foi essencial para proporcionar maior compacidade, robustez e confiabilidade elétrica ao sistema, reduzindo interferências e garantindo um desempenho mais estável em um ambiente real de operação.
+
+Nessa fase, foi projetado um circuito otimizado para integração com o barramento de comunicação RS485, garantindo uma troca de dados eficiente entre os dispositivos. Também foi optado pela utilização de 3 LEDs emissores infravermelhos e um LED RGB. Além disso, foram definidas as trilhas e componentes da PCI, levando em consideração boas práticas de design eletrônico para minimizar ruídos e otimizar a distribuição de energia.
+
+Por fim, a PCI foi fabricada e montada, sendo posteriormente encapsulada em uma case impressa em 3D, projetada para proteger os componentes e garantir a fixação adequada do sensor infravermelho e demais elementos do sistema. As etapas detalhadas desse processo são apresentadas a seguir.
+
+\subsection{Implementação do Circuito de Comunicação RS485}
+O circuito integrado SN75176A desempenha um papel fundamental na comunicação do sistema, sendo responsável por implementar a interface RS485. Esse CI opera como um transceptor diferencial, permitindo a transmissão e recepção de dados em um barramento RS485 de forma robusta e confiável. De acordo com a documentação do SN75176A \cite{ti_sn75176}, ele opera em modo \textit{half-duplex}, alternando entre transmissão e recepção no mesmo canal, além de suportar altas taxas de transmissão e oferecer alta imunidade a ruídos, o que contribui para a estabilidade do sistema.
+
+\figura{fig13.png}{0.9}{Circuito de Comunicação RS485}{f13}{Imagem dos Autores.}
+
+No projeto, a comunicação entre os sensores é realizada por meio de um cabo com par trançado, que oferece maior imunidade a interferências eletromagnéticas, garantindo uma comunicação estável mesmo em ambientes sujeitos a ruídos elétricos. A topologia adotada para a rede RS485 é a de barramento, onde todos os dispositivos são conectados em paralelo ao mesmo par diferencial. Isso permite a interligação eficiente dos sensores distribuídos no estacionamento, garantindo que os dados de ocupação das vagas sejam transmitidos de forma ordenada e sem colisões na rede.
+
+O SN75176A, por ser um transceptor \textit{half-duplex}, pode operar tanto no modo de transmissão quanto no de recepção, mas não simultaneamente. Essa característica permite que os sensores enviem e recebam dados de maneira alternada, seguindo a lógica de comunicação definida no firmware do sistema. O dispositivo controlador de borda é responsável por encaminhar os dados para a web via protocolo CoAP, tornando possível o monitoramento remoto da ocupação do estacionamento.
+
+Graças às suas especificações, o SN75176A oferece compatibilidade com diferentes níveis de tensão e suporte a longas distâncias de transmissão, características essenciais para a confiabilidade e eficiência do sistema desenvolvido.
+
+\subsection{Construção do Circuito Final da PCI}
+A placa foi projetada no Altium, uma plataforma amplamente utilizada para o design, simulação e fabricação de circuitos eletrônicos, possibilitando o desenvolvimento de placas de circuito impresso (PCI) \cite{altium}. Inicialmente, foram obtidos os arquivos necessários, como \textit{symbols} e \textit{footprints}, para representar corretamente os componentes eletrônicos no software. Em seguida, foi elaborado o esquemático (.SCH), onde o circuito foi descrito detalhadamente. Com essa etapa concluída, geramos o arquivo da placa (.PCB), permitindo a modelagem da placa e a disposição otimizada dos componentes, garantindo um layout eficiente para a fabricação.
+
+\figura{fig14.png}{0.5}{ESP32 DevKit V1}{f14}{Imagem dos Autores.}
+
+Foi utilizado o ESP32 DevKit V1, uma placa de desenvolvimento baseada no microcontrolador ESP32 da Espressif Systems. Esse microcontrolador integra conectividade Wi-Fi e Bluetooth, além de suportar Ethernet e modos de baixo consumo de energia, proporcionando um alto nível de versatilidade para aplicações em Internet das Coisas (IoT). Projetada para avaliar o módulo ESP-WROOM-32, a placa conta com diversas interfaces, incluindo GPIOs configuráveis, UARTs para comunicação serial e pinos de alimentação como Vin (5V) e 3.3V, garantindo compatibilidade com diferentes componentes e sensores utilizados no projeto.
+
+Para melhorar a precisão da detecção e ampliar a área de cobertura do sensor, decidiu-se utilizar três LEDs infravermelhos. Essa configuração permite capturar reflexões em diferentes ângulos, tornando o sistema mais eficiente na identificação da presença de veículos, independentemente de sua posição em relação ao sensor.
+
+\figura{fig15.png}{0.4}{Circuito dos 3 LEDs Infravermelho}{f15}{Imagem dos Autores.}
+
+O circuito receptor, demonstrado na figura~\ref{f16}, é responsável pela captação do sinal refletido, conta com uma alimentação de 3.3V e está conectado ao ESP32 DevKit V1 por meio de um de seus GPIOs. Como discutido anteriormente, para garantir a estabilidade da leitura e minimizar interferências, foi implementado um filtro RC na entrada do receptor e mantido, que atua como um filtro passa-baixa, reduzindo ruídos de alta frequência. Essa configuração melhora a confiabilidade do sistema, evitando leituras falsas causadas por flutuações indesejadas no sinal recebido.
+
+\figura{fig16.jpg}{0.8}{Circuito do Receptor Infravermelho}{f16}{Imagem dos Autores.}
+
+O LED RGB utilizado no projeto é do tipo ânodo comum, ou seja, seu terminal positivo é compartilhado entre as três cores (vermelho, verde e azul) e está conectado ao 3.3V do ESP32. Cada um dos terminais correspondentes às cores (R, G e B) está ligado a um GPIO do ESP32, permitindo o controle individual de cada cor por meio do firmware. Dessa forma, é possível gerar diferentes combinações de cores ajustando os sinais enviados a cada um dos terminais do LED.
+
+\figura{fig17.jpg}{0.55}{Circuito do LED RGB}{f17}{Imagem dos Autores.}
+
+Para a alimentação do sensor, foi utilizado um conector RJ45, que, além de permitir a comunicação via RS485, também fornece energia para os dispositivos. A distribuição dos pinos no cabo segue a seguinte configuração: três pinos para VCC (5V), três para GND e dois para o par diferencial (A e B), responsável pela transmissão de dados no barramento RS485, mostrado na figura~\ref{f18}. Dando continuidade, no Altium, a nomenclatura A\_P e A\_N é utilizada para interpretar a configuração do par diferencial, correspondendo, respectivamente, aos terminais A e B do barramento. Essa definição garante uma correta identificação dos sinais diferenciais, otimizando a integridade da comunicação entre os sensores.
+
+A alimentação do sistema ocorre a partir do Controlador, que recebe 5V de uma fonte externa. A partir dele, um cabo de rede RJ45 macho é utilizado para conectar o próximo sensor na linha, garantindo a distribuição da alimentação e da comunicação entre todos os dispositivos no barramento. Esse esquema permite a interligação eficiente dos sensores, mantendo a topologia multiponto característica da comunicação RS485.
+
+\figura{fig18.jpg}{0.8}{Circuito do RJ45}{f18}{Imagem dos Autores.}
+
+\subsection{Design da Placa de Circuito Impresso (PCI)}
+Como base para o design da placa de circuito impresso, foi projetado um triângulo equilátero no Autodesk Fusion, onde os LEDs emissores infravermelhos foram posicionados nos vértices, garantindo que permanecessem equidistantes entre si e em relação ao receptor, que foi colocado no centro do triângulo. Esse design visa otimizar a distribuição da luz infravermelha e melhorar a capacidade de detecção da reflexão, tornando o sistema mais preciso e eficiente.
+
+Conforme ilustrado na Figura~\ref{f20}, o triângulo apresentado na Figura~\ref{f19} foi exportado do Fusion e importado no Altium, servindo como base para o design da placa. A partir dessa geometria, os demais componentes foram posicionados estrategicamente para otimizar a organização e funcionalidade do circuito.
+
+\figura{fig19.png}{0.5}{Triângulo equilátero}{f19}{Imagem dos Autores.}
+
+\figura{fig20.png}{0.5}{Construção da PCI}{f20}{Imagem dos Autores.}
+
+O módulo DevKit V1 foi alocado na parte inferior da placa, juntamente com os conectores RJ45, garantindo que esses componentes não obstruíssem a porta USB do módulo. Já o LED RGB foi posicionado no lado oposto ao RJ45, na face superior da placa, ao lado dos componentes do sensor infravermelho, garantindo uma distribuição eficiente e facilitando a integração do sistema.
+
+As figuras presentes na imagem~\ref{f21} representam, respectivamente, as camadas superior (\textit{top layer}) e inferior (\textit{bottom layer}) da placa de circuito impresso (PCI) em 3D, desenvolvida para o projeto. Essas imagens foram exportadas do Altium e fornecem uma visão detalhada do layout e da disposição dos componentes, como os LEDs infravermelhos, o receptor, o módulo do microcontrolador e os conectores.
+
+\begin{figure}[htb]
+  \caption{Placas em 3D}\label{f21}
+  \centering
+  \includegraphics[width=0.42\textwidth]{figuras/fig21a.jpg}\hspace{0.04\textwidth}%
+  \includegraphics[width=0.42\textwidth]{figuras/fig21b.png}
+  \fonte{Imagem dos Autores.}
+\end{figure}
+
+A modelagem em 3D permite uma visualização clara da organização e das conexões dos componentes, facilitando a compreensão do projeto. Além disso, contribui para a otimização do espaço e a eficiência do design da placa. Essas representações também auxiliam na identificação de possíveis interferências e na validação da disposição dos elementos, garantindo um desempenho adequado do sistema durante a operação.
+
+\subsection{Fabricação e Montagem da PCI}
+A Figura~\ref{f22} apresenta a placa confeccionada, exibindo a camada superior e inferior. Para a fabricação da PCI, foi utilizada a fresadora ProtoMat C30 da LPKF, um equipamento reconhecido por sua precisão na prototipagem de circuitos impressos, disponível no Instituto Iracema.
+
+Os arquivos Gerber, que contêm as informações detalhadas de cada camada da PCI, foram gerados no Altium Designer e posteriormente transferidos para o software da fresadora. Como material base, foi escolhida uma placa de fibra de vidro, amplamente utilizada na fabricação de PCIs devido ao seu baixo custo e excelentes propriedades isolantes.
+
+Durante o processo de fresagem, a placa revestida com uma camada de cobre foi posicionada na máquina, e a ProtoMat C30 utilizou ferramentas de corte de alta precisão para remover seletivamente as áreas de cobre indesejadas, criando as trilhas e \textit{pads} conforme o projeto desenvolvido no Altium Designer.
+
+\begin{figure}[htb]
+  \caption{Placas Fabricadas}\label{f22}
+  \centering
+  \includegraphics[width=0.42\textwidth]{figuras/fig22a.jpg}\hspace{0.04\textwidth}%
+  \includegraphics[width=0.42\textwidth]{figuras/fig22b.jpg}
+  \fonte{Imagem dos Autores.}
+\end{figure}
+
+Com a PCI devidamente fabricada, foi realizada a montagem completa da placa, garantindo que todos os componentes planejados fossem corretamente posicionados, conectados e soldados nas trilhas do circuito impresso. Esse processo assegurou a integridade das conexões elétricas e a fixação adequada dos elementos, resultando em um conjunto funcional e alinhado com o design projetado. A Figura~\ref{f23} mostra a placa finalizada, com todos os componentes montados.
+
+\begin{figure}[htb]
+  \caption{Placas Montadas}\label{f23}
+  \centering
+  \includegraphics[width=0.42\textwidth]{figuras/fig23a.jpg}\hspace{0.04\textwidth}%
+  \includegraphics[width=0.42\textwidth]{figuras/fig23b.jpg}
+  \fonte{Imagem dos Autores.}
+\end{figure}
+
+\subsection{Design e Fabricação da Case}
+Após a fabricação e montagem das placas, iniciou-se a modelagem da case para o protótipo. Para isso, um arquivo no formato STEP (.STEP) da PCI foi exportado do Altium Designer e importado para o Autodesk Fusion. A partir desse modelo 3D, foi projetado um envoltório ajustado às dimensões da placa, garantindo um encaixe preciso e a devida proteção dos componentes.
+
+A case foi projetada de modo a isolar os LEDs e o receptor, evitando que a luz infravermelha escape para o interior da case, o que poderia causar falsos positivos e deixar o sensor em constante recepção de luz, comprometendo a precisão das leituras. Além disso, a case foi desenvolvida com passagens específicas para a fixação da tampa. Nelas, é possível passar os parafusos de 25 mm de comprimento pelas costas da case, garantindo que ele alcance a rosca da tampa. Esse sistema de fixação assegura o isolamento adequado da tampa, contribuindo para a integridade e funcionamento eficiente do sensor.
+
+Dando continuidade, a case também foi projetada para acomodar a saída do LED RGB junto ao bulbo, permitindo uma visualização clara das cores que indicam o estado da vaga. O LED RGB está integrado de forma a garantir que a luz emitida seja visível de forma eficiente. O design da case assegura que as cores (vermelho, verde ou outra definida) sejam perceptíveis, facilitando a indicação do status da vaga, e com o bulbo do LED devidamente posicionado tem-se uma otimização na visualização do estado da vaga.
+
+As Figuras~\ref{f25} e~\ref{f26} apresentam a case do sensor em duas etapas do desenvolvimento. A primeira exibe o modelo tridimensional projetado no Autodesk Fusion, permitindo a visualização detalhada da estrutura e possibilitando ajustes antes da fabricação. Esse processo de modelagem 3D é essencial para garantir que todos os componentes se encaixem corretamente e que a case atenda aos requisitos mecânicos e eletrônicos do projeto.
+
+\figura{fig24.png}{0.5}{Visão Expandida da Case}{f24}{Imagem dos Autores.}
+
+\figura{fig25.png}{0.5}{Visão Fechada da Case}{f25}{Imagem dos Autores.}
+
+Já a figura~\ref{f26} ilustra a peça final impressa em PLA, utilizando a impressora Creality K1. A impressão 3D transforma o modelo digital em um componente físico, proporcionando uma estrutura leve, resistente e com excelente acabamento. Essa abordagem possibilita a produção rápida de protótipos, facilitando testes e aprimoramentos antes da versão final do dispositivo.
+
+\figura{fig26.jpg}{0.5}{Case Impressa com PCI Acomodada}{f26}{Imagem dos Autores.}
+
+\subsection{Análise dos Resultados do Protótipo na PCI}
+Conforme discutido nos capítulos anteriores, o design e a fabricação do protótipo foram bem-sucedidos, resultando no desenvolvimento de dois dispositivos funcionais para a realização de testes. Esses testes abrangeram a validação dos circuitos projetados, a detecção por reflexão infravermelha e a comunicação eficiente entre os dispositivos.
+
+Foram realizadas análises no osciloscópio para verificar o comportamento das ondas emitidas pelos LEDs infravermelhos. A partir desses dados, foi possível concluir que os três LEDs operam com precisão, emitindo o sinal planejado de forma sincronizada e dentro das especificações do sistema.
+
+A Figura~\ref{f27} ilustra a configuração da bancada experimental, destacando o protótipo montado e a conexão das três pontas de prova -- uma para cada LED -- com um único ponto de referência de terra compartilhado entre elas. Já na Figura~\ref{f28}, observa-se a exportação das formas de onda capturadas pelo osciloscópio, permitindo a análise detalhada dos sinais. Nessa captura, é possível verificar a frequência de modulação de 38 kHz, registrada em um período de 500 $\mu$s, além de uma tensão de pico de aproximadamente 1,4V. Esses resultados confirmam a correta operação do sistema emissor e a estabilidade do sinal gerado.
+
+\figura{fig27.jpg}{0.7}{Testes dos LEDs no Osciloscópio}{f27}{Imagem dos Autores.}
+
+\figura{fig28.png}{0.9}{Análise dos LEDs no Osciloscópio}{f28}{Imagem dos Autores.}
+
+Assim como no teste anterior, a Figura~\ref{f29} ilustra a configuração da bancada experimental utilizada para validar a comunicação entre os dois protótipos. Nessa configuração, as pontas de prova foram conectadas aos pinos RX e TX da comunicação UART do dispositivo controlador, garantindo a monitoração precisa da transmissão e recepção de dados. Além disso, um único ponto de referência de terra foi compartilhado entre os dispositivos, assegurando a integridade dos sinais e minimizando interferências. Esse procedimento possibilitou a captura e análise detalhada das formas de onda, permitindo avaliar o desempenho da comunicação e identificar possíveis ajustes necessários para otimizar o funcionamento do sistema.
+
+\figura{fig29.jpg}{0.7}{Testes da Comunicação no Osciloscópio}{f29}{Imagem dos Autores.}
+
+Na Figura~\ref{f30}, é apresentada a exportação das formas de onda capturadas pelo osciloscópio, validando o correto funcionamento do sistema de comunicação RS485. Nessa análise, a transmissão do protocolo de comunicação pelo controlador é representada pela onda verde, enquanto a resposta recebida do dispositivo conectado ao mesmo barramento é exibida em amarelo. Além disso, observa-se, também na onda amarela, uma queda de tensão indesejada, cujo comportamento pode ser investigado para futuras otimizações do sistema, visando melhorar a estabilidade e a eficiência da comunicação.
+
+\figura{fig30.png}{0.9}{Análise da Comunicação RS485 no Osciloscópio}{f30}{Imagem dos Autores.}
+
+A Figura~\ref{f31} ilustra os dois protótipos interligados por meio da entrada RJ45, destacando o funcionamento do sistema de alimentação compartilhada entre os dispositivos pelo barramento de comunicação, que também é utilizado para comunicação RS485.
+
+Além disso, observa-se que, na ausência de reflexão infravermelha, o LED RGB de um dos protótipos permanece aceso na cor verde, enquanto o outro, que possui um anteparo posicionado à sua frente, altera a cor do LED para vermelho. Esse comportamento confirma a correta operação do sistema, validando não apenas o isolamento dos LEDs infravermelhos pela case, mas também a lógica de detecção implementada, garantindo um funcionamento preciso e confiável do sensor.
+
+\figura{fig31.jpg}{0.7}{Teste Funcional}{f31}{Imagem dos Autores.}
+
+% ======================== 3.3 ========================
+\section{Desenvolvimento do Firmware do Sistema}
+O firmware do sistema foi desenvolvido na IDE PlatformIO, utilizando sua extensão no VSCode. Essa IDE oferece diversas funcionalidades e configurações que agilizam o desenvolvimento em diferentes \textit{frameworks}, como Arduino e ESP-IDF. Para este projeto, optou-se pelo ESP-IDF, pois ele proporciona um controle mais detalhado sobre o sistema, suportando o sistema de tempo real FreeRTOS e oferecendo um conjunto abrangente de APIs para gerenciamento dos periféricos do microcontrolador escolhido.
+
+A estrutura do firmware foi projetada de forma modular, onde cada arquivo atua como uma biblioteca independente. Dessa maneira, cada módulo encapsula funções específicas que podem ser utilizadas por outras partes do código, garantindo organização, reutilização e manutenção mais eficiente do código.
+
+\subsection{Implementação do Controle do LED RGB}
+O gerenciador do LED RGB é simples e eficiente. Durante a inicialização, os três pinos correspondentes às cores vermelho, verde e azul são configurados como GPIOs de saída. O acionamento do LED é realizado através da aplicação direta de níveis lógicos alto ou baixo nos pinos GPIO conectados a cada canal do LED. Dessa forma, a cor exibida estará sempre na intensidade máxima ou completamente apagada.
+
+Após essa etapa, é possível utilizar funções dedicadas para acender o LED em cada uma dessas três cores. Para garantir o estado inicial do dispositivo, a função que acende o LED na cor verde é chamada ao fim da inicialização, assegurando que o LED do dispositivo inicie com esta cor. A biblioteca pode ser facilmente expandida com novas funções para adicionar outras combinações de cores e até mesmo um controle mais robusto utilizando PWM, permitindo a geração de diferentes tonalidades ao longo do espectro RGB.
+
+\subsection{Implementação do Gerenciador de Memória}
+O gerenciador de memória utiliza a biblioteca NVS (\textit{Non-Volatile Storage}) do ESP-IDF, que permite o armazenamento de valores na memória flash do dispositivo no formato chave-valor, semelhante a um mapa. Dessa forma, os dados podem ser recuperados de maneira eficiente a partir de suas respectivas chaves. Como os valores são gravados na memória flash, eles permanecem preservados mesmo após um reinício do dispositivo, garantindo a persistência das configurações essenciais, como a porcentagem de acerto e a potência do emissor infravermelho.
+
+A interface desse módulo disponibiliza funções para armazenar tanto cadeias de caracteres quanto valores inteiros, associando-os a chaves específicas. Além disso, permite a recuperação desses valores, retornando um valor padrão caso a chave consultada ainda não tenha um dado armazenado.
+
+\subsection{Implementação do Sensor Infravermelho}
+O sistema do sensor infravermelho foi projetado para gerenciar a transmissão e recepção de sinais IR, utilizando a biblioteca LEDC para a modulação do sinal emitido e a UART para a recepção e processamento dos dados. Esse sistema tem a função de detectar e validar a presença de veículos em uma vaga, garantindo uma comunicação confiável por meio da reflexão do sinal infravermelho.
+
+\subsubsection{Desenvolvimento do Algoritmo de Emissão Infravermelha}
+A emissão do sinal infravermelho é realizada por meio da biblioteca LEDC (\textit{LED Control}), que permite a modulação por largura de pulso (PWM). Essa modulação possibilita a geração de um sinal específico para garantir uma reflexão eficiente dos automóveis e a correta detecção pelo receptor.
+
+Inicialmente, são configurados três canais do LEDC, um para cada LED emissor, permitindo ajustes individuais de PWM no futuro. Esses canais operam com uma frequência de 38 kHz, assegurando compatibilidade com os receptores infravermelhos utilizados no sistema.
+
+Após a configuração dos canais, o sinal a ser transmitido é gerado. O sistema simula o envio do caractere ``U'' (01010101 em binário) via UART, utilizando uma taxa de transmissão de 2000 \textit{baud}, o que resulta em um tempo de 500 $\mu$s por bit transmitido.
+
+\figura{fig32.png}{0.9}{Envio de 1 Bit nos três LEDs Infravermelho}{f32}{Imagem dos Autores.}
+
+Para simular o envio de um byte via UART, são necessários 8 bits para representar o caractere, acrescidos dos bits de início e fim exigidos pelo protocolo UART, totalizando 10 bits por byte. Isso implica em um tempo de 5 ms para a transmissão de cada byte. Como o sistema transmite um total de 100 bytes por rajada, o tempo total de envio é de 500 ms. O sensor opera em ciclos de 1 segundo, onde 500 ms são dedicados à transmissão dos dados e os 500 ms seguintes ao processamento e análise da recepção do sinal.
+
+\figura{fig33.png}{0.9}{Envio de 1 Byte nos três LEDs Infravermelho}{f33}{Imagem dos Autores.}
+
+\figura{fig34.png}{0.9}{Envio de 100 Bytes nos três LEDs Infravermelho}{f34}{Imagem dos Autores.}
+
+\subsubsection{Desenvolvimento do Algoritmo de Recepção Infravermelha}
+A recepção do sinal infravermelho é realizada por meio da biblioteca UART, que permite a configuração da porta UART com parâmetros como \textit{baud rate}, número de bits de dados e paridade, entre outros.
+
+No sistema, o receptor infravermelho funciona como um decodificador de sinal UART, onde sua saída é conectada à entrada RX da UART. O sinal recebido pelo RX representa, na verdade, a luz infravermelha emitida pelos LEDs e refletida pelos veículos, recriando fielmente a forma de onda de uma comunicação UART padrão.
+
+Além disso, a porta UART é configurada para detectar especificamente o padrão do caractere ``U''. Sempre que esse caractere é identificado na recepção, um evento específico é acionado, permitindo que o sistema contabilize de forma precisa a quantidade de caracteres refletidos até o receptor.
+
+\subsubsection{Desenvolvimento do Algoritmo de Validação e Detecção de Vaga}
+Com os módulos de emissão e recepção operando corretamente, foi possível desenvolver um algoritmo de detecção de vagas mais eficiente. Esse algoritmo inicia com a transmissão de uma sequência de cem caracteres ``U''. Em seguida, contabiliza-se a quantidade de caracteres recebidos pelo receptor, comparando esse valor com a porcentagem mínima de acerto configurada no dispositivo. Por exemplo, se a taxa de acerto estiver definida em 20\%, pelo menos 20 caracteres precisam ser detectados para que a reflexão seja considerada válida.
+
+Além disso, para que a vaga seja marcada como ocupada, é necessário que cinco reflexões consecutivas sejam consideradas válidas. Caso uma reflexão seja inválida, o contador de reflexões válidas é reduzido em uma unidade. Uma vez que a vaga é identificada como ocupada, ela só retornará ao estado de livre após um período de cinco segundos sem nenhuma detecção válida. Essa abordagem evita mudanças errôneas de estado devido a interferências momentâneas no sinal infravermelho, garantindo maior precisão na identificação da ocupação das vagas.
+
+\subsubsection{Funções Expostas pelo Sensor Infravermelho}
+O módulo possui funções públicas para recuperar os valores do estado atual da vaga, da potência do emissor e da porcentagem de acerto. Além disso, os dois últimos parâmetros podem ser atualizados dinamicamente por meio de funções específicas, permitindo a reconfiguração instantânea dos dispositivos. Sempre que um novo valor é definido, ele é armazenado na memória flash por meio das funções do módulo gerenciador de memória, garantindo que as configurações sejam preservadas mesmo após uma reinicialização do sistema.
+
+\subsection{Implementação da Conectividade Wi-Fi}
+O sistema de conectividade Wi-Fi é implementado apenas pelo controlador de borda para garantir a comunicação do dispositivo com a rede local, permitindo tanto o funcionamento no modo \textit{Access Point} (AP) quanto no modo \textit{Station} (STA).
+
+O módulo Wi-Fi inicia sua operação tentando conectar-se à última rede conhecida, utilizando as credenciais armazenadas na memória flash por meio do gerenciador de memória. Caso não existam credenciais registradas ou a tentativa de conexão falhe cinco vezes consecutivas, o sistema muda automaticamente para o modo \textit{Access Point} (AP). Nesse estado, o dispositivo cria uma rede Wi-Fi própria, permitindo que o sistema web se conecte e configure manualmente uma nova rede. O SSID dessa rede é gerado dinamicamente a partir do nome do projeto e do endereço MAC do dispositivo, por exemplo, ``\ep{_irparking-0123456789ab}''.
+
+Para garantir a estabilidade da conexão, o sistema conta com um algoritmo de reconexão inteligente. Se o dispositivo perder a conexão com a rede Wi-Fi já estabelecida, ele entra automaticamente no modo AP, permitindo a reconfiguração manual. Entretanto, após cinco minutos, ele tenta se reconectar à última rede configurada. Esse processo se repete indefinidamente até que a conexão seja restaurada com sucesso ou o usuário defina uma nova rede.
+
+A descoberta do dispositivo na rede é facilitada pelo serviço mDNS (\textit{Multicast DNS}). Esse recurso permite que o dispositivo seja acessado por um nome amigável, sem a necessidade de um endereço IP fixo. O nome do host é gerado automaticamente com base no endereço MAC, garantindo um identificador único dentro da rede. O dispositivo anuncia na rede o serviço ``\ep{_irparking._udp}'', tornando sua presença detectável por sistemas compatíveis.
+
+\subsection{Implementação do Servidor CoAP}
+O CoAP (\textit{Constrained Application Protocol}) é um protocolo leve projetado para comunicação em redes com restrições de recursos, como dispositivos IoT. Baseado no modelo cliente-servidor, ele utiliza UDP para reduzir a sobrecarga de transmissão, suporta métodos semelhantes ao HTTP, como GET, POST, PUT e DELETE e a comunicação ocorre por meio de endpoints no formato ``\ep{coap://<IP>:5683/<endpoint>}''. O CoAP é amplamente utilizado em aplicações de automação, sensores remotos e \textit{smart cities}, permitindo comunicação eficiente e de baixo consumo de energia. \cite[RFC 7252]{ietf2014}.
+
+O servidor CoAP é implementado com a biblioteca libcoap, que fornece funções e APIs para a criação tanto de clientes quanto de servidores CoAP. No sistema, apenas o controlador de borda executa esse servidor, atuando como uma API de comunicação responsável por gerenciar a troca de mensagens entre os dispositivos e o software.
+
+Toda a comunicação entre o software e o controlador ocorre exclusivamente por meio dos endpoints dessa API, listados a seguir:
+
+\begingroup
+\small
+\SingleSpacing
+\setlength{\parindent}{0pt}
+\fvset{fontsize=\footnotesize, xleftmargin=1.2cm}
+
+\sepep
+\noindent\textbf{\ep{/config}}\par
+Configura a conectividade Wi-Fi do dispositivo. Assume-se que a rede opera em WPA/WPA2.\par
+\noindent\textbf{Método:} POST.\par
+\noindent\textbf{Parâmetros:}
+\begin{itemize}
+  \item \ep{ssid} (string): Nome da rede Wi-Fi (SSID).
+  \item \ep{password} (string): Senha da rede (se houver).
+\end{itemize}
+\noindent\textbf{Exemplo de Requisição:}
+\begin{Verbatim}
+{
+ "ssid": "rede_wifi",
+ "password": "senha123"
+}
+\end{Verbatim}
+\noindent\textbf{Resposta:}
+\begin{itemize}
+  \item Código: 2.04 (\textit{Changed}) -- Configuração de Wi-Fi realizada com sucesso.
+  \item Retorno: Sem retorno.
+  \item Código: 4.00 (\textit{Bad Request}) -- Erro na requisição enviada.
+  \item Retorno:
+  \begin{itemize}
+    \item \ep{error_message} (string): Detalha o erro da requisição.
+  \end{itemize}
+\end{itemize}
+\begin{Verbatim}
+{
+ "error_message": "Erro detalhado"
+}
+\end{Verbatim}
+
+\sepep
+\noindent\textbf{\ep{/duty_cycle}}\par
+Obtém a potência do emissor infravermelho de um dispositivo com base no identificador do dispositivo fornecido.\par
+\noindent\textbf{Método:} GET.\par
+\noindent\textbf{Parâmetros:}
+\begin{itemize}
+  \item \ep{id} (int): Identificador do dispositivo.
+\end{itemize}
+\noindent\textbf{Exemplo de Requisição:}
+\begin{Verbatim}
+{
+ "id": 1
+}
+\end{Verbatim}
+\noindent\textbf{Resposta:}
+\begin{itemize}
+  \item Código: 2.04 (\textit{Changed}) -- Requisição de potência realizada com sucesso.
+  \item Retorno: Sem retorno.
+  \item Código: 4.00 (\textit{Bad Request}) -- Erro na requisição enviada.
+  \item Retorno:
+  \begin{itemize}
+    \item \ep{error_message} (string): Detalha o erro da requisição.
+  \end{itemize}
+\end{itemize}
+\begin{Verbatim}
+{
+ "error_message": "Erro detalhado"
+}
+\end{Verbatim}
+
+\sepep
+\noindent\textbf{\ep{/duty_cycle}}\par
+Configura a potência do emissor infravermelho do dispositivo. O valor deve ser um número inteiro entre 0 e 100.\par
+\noindent\textbf{Método:} POST.\par
+\noindent\textbf{Parâmetros:}
+\begin{itemize}
+  \item \ep{id} (int): Identificador do dispositivo.
+  \item \ep{duty_cycle} (int): Novo valor do \textit{duty cycle}.
+\end{itemize}
+\noindent\textbf{Exemplo de Requisição:}
+\begin{Verbatim}
+{
+ "id": 1,
+ "duty_cycle": 50
+}
+\end{Verbatim}
+\noindent\textbf{Resposta:}
+\begin{itemize}
+  \item Código: 2.04 (\textit{Changed}) -- Configuração de potência realizada com sucesso.
+  \item Retorno: Sem retorno.
+  \item Código: 4.00 (\textit{Bad Request}) -- Erro na requisição enviada.
+  \item Retorno:
+  \begin{itemize}
+    \item \ep{error_message} (string): Detalha o erro da requisição.
+  \end{itemize}
+\end{itemize}
+\begin{Verbatim}
+{
+ "error_message": "Erro detalhado"
+}
+\end{Verbatim}
+
+\sepep
+\noindent\textbf{\ep{/hit_percentage}}\par
+Obtém a porcentagem de acertos de um dispositivo com base no identificador fornecido.\par
+\noindent\textbf{Método:} GET.\par
+\noindent\textbf{Parâmetros:}
+\begin{itemize}
+  \item \ep{id} (int): Identificador do dispositivo.
+\end{itemize}
+\noindent\textbf{Exemplo de Requisição:}
+\begin{Verbatim}
+{
+ "id": 1
+}
+\end{Verbatim}
+\noindent\textbf{Resposta:}
+\begin{itemize}
+  \item Código: 2.04 (\textit{Changed}) -- Requisição de porcentagem de acerto realizada com sucesso.
+  \item Retorno: Sem retorno.
+  \item Código: 4.00 (\textit{Bad Request}) -- Erro na requisição enviada.
+  \item Retorno:
+  \begin{itemize}
+    \item \ep{error_message} (string): Detalha o erro da requisição.
+  \end{itemize}
+\end{itemize}
+\begin{Verbatim}
+{
+ "error_message": "Erro detalhado"
+}
+\end{Verbatim}
+
+\sepep
+\noindent\textbf{\ep{/hit_percentage}}\par
+Configura a porcentagem de acertos do dispositivo. O valor deve ser um número inteiro entre 0 e 100.\par
+\noindent\textbf{Método:} POST.\par
+\noindent\textbf{Parâmetros:}
+\begin{itemize}
+  \item \ep{id} (int): Identificador do dispositivo.
+  \item \ep{hit_percentage} (int): Nova porcentagem de acertos.
+\end{itemize}
+\noindent\textbf{Exemplo de Requisição:}
+\begin{Verbatim}
+{
+ "id": 1,
+ "hit_percentage": 20
+}
+\end{Verbatim}
+\noindent\textbf{Resposta:}
+\begin{itemize}
+  \item Código: 2.04 (\textit{Changed}) -- Configuração de porcentagem de acerto realizada com sucesso.
+  \item Retorno: Sem retorno.
+  \item Código: 4.00 (\textit{Bad Request}) -- Erro na requisição enviada.
+  \item Retorno:
+  \begin{itemize}
+    \item \ep{error_message} (string): Detalha o erro da requisição.
+  \end{itemize}
+\end{itemize}
+\begin{Verbatim}
+{
+ "error_message": "Erro detalhado"
+}
+\end{Verbatim}
+
+\sepep
+\noindent\textbf{\ep{/state}}\par
+Retorna o estado atual da vaga, \textit{duty cycle} e porcentagem de acerto de todos os dispositivos.\par
+\noindent\textbf{Método:} GET (\textit{Observable}).\par
+\noindent\textbf{Parâmetros:} Sem parâmetros.\par
+\noindent\textbf{Resposta:}
+\begin{itemize}
+  \item Código: 2.05 (\textit{Content}) -- Estado retornado com sucesso.
+  \item Retorno:
+  \begin{itemize}
+    \item \ep{id} (int): Identificador do dispositivo.
+    \item \ep{type} (int): Tipo de estado. Valores possíveis:
+    \begin{itemize}
+      \item 0: Status (0 = livre, 1 = ocupado).
+      \item 1: Ciclo de trabalho.
+      \item 2: Porcentagem de acertos.
+    \end{itemize}
+    \item \ep{value} (int): Valor correspondente ao estado.
+  \end{itemize}
+\end{itemize}
+\begin{Verbatim}
+{
+ "id": "0",
+ "type": "1",
+ "value": "50"
+}
+\end{Verbatim}
+\sepep
+\endgroup
+
+Os endpoints permitem a configuração da rede Wi-Fi do controlador de borda, bem como a definição da porcentagem de acerto e da potência do emissor infravermelho de cada dispositivo conectado. Além disso, o sistema conta com um endpoint que, quando observado pelo software, atualiza periodicamente o estado de todos os dispositivos.
+
+\subsection{Implementação da Comunicação RS485}
+O sistema de comunicação entre os dispositivos é implementado utilizando a UART em modo RS485 \textit{half-duplex}, permitindo a troca de mensagens entre o controlador e os dispositivos trabalhadores. A comunicação segue um protocolo simples baseado em mensagens de 6 bytes no seguinte formato:
+
+\begin{description}[leftmargin=1.25cm, style=nextline, itemsep=0pt, topsep=2pt, font=\normalfont]
+  \item[] \textit{Header}: [0xBE] -- Indica o início da mensagem.
+  \item[] Remetente: [0x$\langle$id$\rangle$] -- Identificador do dispositivo que envia a mensagem.
+  \item[] Destinatário: [0x$\langle$id$\rangle$] -- Identificador do dispositivo destinatário.
+  \item[] Comando [0x$\langle$comando$\rangle$] -- Define a ação a ser executada entre as seguintes:
+\end{description}
+\begin{itemize}
+  \item[] \hspace{1.25cm}\textbullet\ [0x00] -- Solicitar o estado da vaga.
+  \item[] \hspace{1.25cm}\textbullet\ [0x01] -- Solicitar potência do emissor.
+  \item[] \hspace{1.25cm}\textbullet\ [0x02] -- Definir potência do emissor.
+  \item[] \hspace{1.25cm}\textbullet\ [0x03] -- Solicitar porcentagem de acerto.
+  \item[] \hspace{1.25cm}\textbullet\ [0x04] -- Definir porcentagem de acerto.
+\end{itemize}
+\begin{description}[leftmargin=1.25cm, style=nextline, itemsep=0pt, topsep=2pt, font=\normalfont]
+  \item[] \textit{Payload}: [0x$\langle$dado$\rangle$] -- Informação relevante para a operação.
+  \item[] \textit{Footer}: [0xED] -- Indica o fim da mensagem.
+\end{description}
+
+A comunicação é sempre iniciada pelo controlador, que envia a primeira mensagem para um dispositivo trabalhador e aguarda uma resposta. Enquanto isso, os trabalhadores permanecem em espera até receberem a mensagem do controlador, respondendo de acordo com o comando recebido. Eles podem relatar seu estado, potência do emissor e porcentagem de acerto, além de ajustar parâmetros conforme necessário.
+
+Quando o controlador solicita um parâmetro de um trabalhador, o valor recebido é repassado ao software por meio de uma notificação via servidor CoAP. A estrutura modular do código separa claramente as funções do controlador e dos trabalhadores, garantindo uma comunicação eficiente, integração completa do sistema e atualizações em tempo real de múltiplos dispositivos.
+
+A Figura~\ref{f35} ilustra o envio de um comando de solicitação do estado da vaga pelo controlador, representado em verde, seguido pela resposta do trabalhador, em amarelo. Observa-se que o protocolo é rigorosamente seguido, incluindo os bytes de \textit{header} e \textit{footer}, além dos identificadores de remetente e destinatário -- com ``0'' representando o controlador e ``1'' o trabalhador. Também estão presentes os bytes correspondentes ao comando de solicitação de estado e ao \textit{payload}, cujo valor na resposta do trabalhador é ``1'', indicando o estado atual do dispositivo. Nesse contexto, ``0'' representa uma vaga livre e ``1'' uma vaga ocupada. Dessa forma, a comunicação entre os dispositivos é validada, demonstrando sua eficácia e confiabilidade.
+
+\figura{fig35.png}{0.9}{Envio e Recebimento de uma Solicitação de Estado}{f35}{Imagem dos Autores.}
+
+A Figura~\ref{f36} ilustra o envio de um comando de solicitação da potência do emissor infravermelho. Assim como no exemplo anterior, todos os bytes do protocolo são seguidos corretamente. A principal diferença está nos bytes de comando, que agora indicam a solicitação da potência do emissor. Em resposta, o dispositivo trabalhador retorna o valor atual da sua potência no \textit{payload}, garantindo a correta comunicação e atualização do parâmetro no sistema.
+
+\figura{fig36.png}{0.9}{Envio e Recebimento de uma de uma Solicitação de Potência}{f36}{Imagem dos Autores.}
+
+% ======================== 3.4 ========================
+\section{Desenvolvimento do Sistema Web}
+O desenvolvimento do sistema web foi essencial para garantir a interface de monitoramento e gerenciamento dos dispositivos conectados, permitindo uma experiência intuitiva e eficiente para os usuários. O sistema foi projetado para exibir informações em tempo real sobre o status das vagas de estacionamento, além de fornecer ferramentas para configuração e controle remoto dos dispositivos.
+
+Para isso, foi desenvolvida uma arquitetura de comunicação robusta, garantindo a integração entre o controlador de borda e o sistema web. Essa abordagem permite uma troca eficiente de dados, garantindo compatibilidade com navegadores e atualizações instantâneas das informações no dashboard.
+
+\subsection{Desenvolvimento da Configuração Wi-Fi e Descoberta de Serviço}
+No contexto do sistema web, o processo de conexão com o dispositivo inicia-se com a inserção da rede que será utilizada para comunicação diretamente no software. Em seguida, o software realiza uma busca pela rede Wi-Fi do dispositivo, que estará operando em modo \textit{Access Point} (AP). Uma vez identificada a rede, o computador é conectado à rede emitida pelo dispositivo, estabelecendo um canal de comunicação inicial.
+
+Após a conexão, as credenciais da rede desejada, previamente configuradas no software, são enviadas para um endereço IP padrão do dispositivo. Esse procedimento permite que o dispositivo se reconfigure e se conecte à rede especificada, migrando do modo AP para a rede fornecida.
+
+Com o dispositivo agora integrado à nova rede, é necessário identificar o endereço IP dinâmico atribuído a ele. Para isso, utilizamos o protocolo \textit{Multicast DNS} (mDNS), que permite que o dispositivo anuncie seu IP de forma automática na rede local. O software, por sua vez, realiza uma busca por esse serviço, capturando o endereço IP publicado pelo dispositivo.
+
+A partir desse momento, com o IP do dispositivo devidamente identificado, estabelece-se uma comunicação bidirecional robusta e estável. Isso possibilita o envio e recebimento de mensagens de forma livre e eficiente, garantindo a integração completa entre o software e o dispositivo. Esse fluxo de conexão, aliado à utilização de tecnologias como o mDNS, assegura uma experiência de usuário simplificada e uma comunicação confiável, aspectos essenciais para o sucesso da solução proposta no trabalho de conclusão de curso.
+
+\subsection{Desenvolvimento da Comunicação com o Dispositivo}
+O desenvolvimento da comunicação foi cuidadosamente estruturado em duas camadas principais: a camada de comunicação com o dispositivo e a camada de comunicação com o servidor. Esse design modular permite uma gestão eficiente e organizada do fluxo de dados, garantindo robustez e escalabilidade ao sistema. De maneira geral, o fluxo de dados pode ser descrito da seguinte forma: inicialmente, os dados são gerados e transmitidos utilizando CoAP pelo controlador de borda, responsável por coletar e enviar as informações provenientes do dispositivo.
+
+Esses dados são então capturados pelo servidor \textit{back-end}, onde passam por um processo de tratamento. Após o tratamento, os dados são enviados para a interface do usuário (UI), onde são exibidos de forma clara e intuitiva no dashboard web.
+
+Esse fluxo de comunicação foi projetado para assegurar que os dados sejam tratados de maneira eficiente, com baixa latência e alta disponibilidade, proporcionando uma experiência interativa e responsiva ao usuário final. O dashboard web, por sua vez, foi desenvolvido para oferecer visualizações dinâmicas e em tempo real, permitindo que os usuários monitorem e interajam com os dados de forma simplificada e eficaz.
+
+Abaixo, um diagrama detalhado ilustra o fluxo de comunicação entre os componentes do sistema, destacando as etapas envolvidas no processo e a interação entre as camadas. Essa abordagem garante não apenas a funcionalidade do sistema, mas também sua adaptabilidade a futuras expansões e integrações, consolidando uma solução robusta e alinhada às demandas do projeto.
+
+\figura{fig37.png}{0.95}{Arquitetura da comunicação com o servidor web}{f37}{Imagem dos Autores.}
+
+\subsection{Desenvolvimento da API de Comunicação Web}
+A API de comunicação com a interface web desempenha um papel fundamental no gerenciamento e na manipulação dos dados recebidos do dispositivo, que compõe a camada IoT do sistema. Para isso, a API utiliza dois protocolos de comunicação principais: HTTP e WebSocket, cada um com suas respectivas vantagens e aplicações.
+
+O protocolo HTTP é empregado para operações que demandam confiabilidade e simplicidade, como o controle e a configuração do Wi-Fi do dispositivo, bem como para interações pontuais que não exigem atualizações contínuas. Sua natureza e ampla adoção no desenvolvimento web o torna ideal para tarefas de configuração e gerenciamento, garantindo estabilidade e facilidade de implementação.
+
+Por outro lado, o protocolo WebSocket é utilizado para habilitar a comunicação em tempo real entre o dispositivo e a interface web. Essa tecnologia permite uma conexão bidirecional e persistente, essencial para transmitir atualizações instantâneas sobre o estado das vagas de estacionamento, por exemplo. Com o WebSocket, é possível garantir que a interface reflita as mudanças no estado do dispositivo de forma imediata, proporcionando uma experiência dinâmica e responsiva ao usuário final.
+
+Essa abordagem híbrida, que combina HTTP e WebSocket, permite unir a eficiência e a agilidade da comunicação em tempo real com a simplicidade e a robustez necessárias para operações de configuração e controle.
+
+\subsubsection{HTTP}
+No projeto, o protocolo HTTP atua como uma ponte entre o navegador e o controlador de borda. Como os navegadores não possuem suporte nativo para CoAP, foi implementado um serviço intermediário que recebe as requisições HTTP, as converte para CoAP e as envia aos dispositivos IoT.
+
+Cada endpoint do protocolo CoAP possui um equivalente em HTTP, garantindo que o navegador possa enviar e receber informações sem a necessidade de se comunicar diretamente com os dispositivos IoT. Esse serviço intermediário traduz os dados entre os dois protocolos, permitindo uma integração transparente entre os dispositivos e a interface web.
+
+Essa abordagem permite que os dispositivos continuem a utilizar CoAP, que é um protocolo mais eficiente e otimizado para aplicações de IoT, enquanto o navegador acessa os dados por meio de HTTP, assegurando compatibilidade e o funcionamento adequado do sistema.
+
+\subsubsection{WebSocket}
+A comunicação bidirecional via WebSocket desempenha um papel crucial na atualização em tempo real do estado das vagas de estacionamento. Por meio de um único endpoint, o servidor e os clientes estabelecem uma conexão persistente, permitindo a troca contínua de mensagens. Isso garante que qualquer alteração na ocupação das vagas seja instantaneamente refletida no sistema, proporcionando uma experiência dinâmica e precisa aos usuários.
+
+Essa abordagem elimina a necessidade de requisições constantes ao servidor, reduzindo significativamente a latência e otimizando a eficiência na transmissão de dados. Como resultado, os usuários podem acompanhar as atualizações em tempo real diretamente na interface web, com informações consistentes e confiáveis.
+
+O endpoint WebSocket foi projetado para gerenciar eventos relacionados ao status das vagas, assegurando que todos os clientes conectados recebam as atualizações simultaneamente. Isso promove a consistência na exibição das informações em múltiplos dispositivos, mantendo todos os usuários sincronizados com o estado atual do sistema.
+
+Vale destacar que as mensagens enviadas ao WebSocket são originadas a partir do protocolo CoAP, utilizando o mecanismo de Observação (\textit{Observe}). O dispositivo IoT, ao detectar mudanças no estado das vagas, notifica o servidor por meio do CoAP, que, por sua vez, repassa essas atualizações ao WebSocket. Essa integração entre CoAP e WebSocket permite uma comunicação eficiente e em tempo real, garantindo que as informações cheguem à interface web de forma ágil e confiável.
+
+Abaixo está o endpoint WebSocket utilizado para essa comunicação:
+
+\begingroup
+\small
+\SingleSpacing
+\setlength{\parindent}{0pt}
+\fvset{fontsize=\footnotesize, xleftmargin=1.2cm}
+\sepep
+\noindent\textbf{\ep{/state}}\par
+Retorna o estado atual da vaga, \textit{duty cycle} e porcentagem de acerto de todos os dispositivos.\par
+\noindent\textbf{Método:} GET (WebSocket).\par
+\noindent\textbf{Parâmetros:} Sem parâmetros.\par
+\noindent\textbf{Resposta:}
+\begin{itemize}
+  \item Retorno:
+  \begin{itemize}
+    \item \ep{id} (int): Identificador do dispositivo.
+    \item \ep{type} (int): Tipo de estado. Valores possíveis:
+    \begin{itemize}
+      \item 0: Status (0 = livre, 1 = ocupado).
+      \item 1: Ciclo de trabalho.
+      \item 2: Porcentagem de acertos.
+    \end{itemize}
+    \item \ep{value} (int): Valor correspondente ao estado.
+  \end{itemize}
+\end{itemize}
+\begin{Verbatim}
+{
+ "id": "0",
+ "type": "1",
+ "value": "50"
+}
+\end{Verbatim}
+\sepep
+\endgroup
+
+\subsection{Desenvolvimento do Dashboard Web}
+O dashboard web foi projetado para oferecer uma interface intuitiva e eficiente que permite o monitoramento e gerenciamento dos dispositivos conectados ao sistema. A plataforma foi desenvolvida utilizando um conjunto robusto de tecnologias, incluindo Next.js, Tailwind CSS e Node.js, com o objetivo de proporcionar uma experiência de usuário fluida, escalável e altamente responsiva.
+
+O Next.js foi escolhido devido à sua capacidade de renderização do lado do servidor (SSR) e geração de sites estáticos (SSG). Além disso, o framework permite a criação de rotas dinâmicas e facilita a implementação de interações em tempo real, fundamentais para o funcionamento do dashboard. A integração com as Rotas de API do Next.js simplifica a comunicação entre o \textit{front-end} e o \textit{back-end}, garantindo que os dados sejam entregues de forma ágil e segura.
+
+Para o design, foi adotado o Tailwind CSS, uma biblioteca de classes utilitárias que acelerou a criação de uma interface limpa, moderna e responsiva. A flexibilidade do Tailwind permitiu uma personalização eficiente, reduzindo a necessidade de escrever CSS manualmente e garantindo que o dashboard se adaptasse a diferentes dispositivos, como desktops, tablets e smartphones.
+
+No \textit{back-end}, o Node.js desempenhou um papel crucial no gerenciamento da comunicação entre o dashboard e os dispositivos conectados. Com sua arquitetura orientada a eventos e não bloqueante, o Node.js suporta a troca de dados em tempo real de forma eficiente.
+
+Além disso, a API RESTful construída sobre o Node.js oferece uma interface segura e eficiente para que os usuários possam configurar e ajustar os dispositivos conectados ao sistema diretamente pelo dashboard. Essa integração facilita o gerenciamento remoto e centralizado de todo o sistema.
+
+Abaixo podemos observar as rotas da aplicação:
+
+\begingroup
+\small
+\SingleSpacing
+\setlength{\parindent}{0pt}
+\sepep
+\noindent\textbf{Rota:} \ep{/}\par\vspace{4pt}
+\endgroup
+A rota inicial atua como o ponto de entrada principal do sistema, proporcionando ao usuário uma visão geral do painel e acesso direto às configurações dos dispositivos. Por meio dessa interface, é possível realizar ajustes iniciais, configurar preferências do sistema e navegar facilmente para outras funcionalidades do dashboard.
+
+\figura{fig38.png}{0.9}{Tela inicial de configuração da interface web}{f38}{Imagem dos Autores.}
+
+Essa rota desempenha um papel fundamental na descoberta e configuração do serviço. Nela, o usuário encontrará um formulário destinado à configuração da rede Wi-Fi, permitindo que o sistema localize e conecte-se ao serviço utilizado. Após essa etapa, o sistema estará habilitado para começar a receber mensagens em tempo real sobre o estado das vagas, garantindo que todas as informações sejam integradas de forma eficiente ao painel de controle.
+
+Além disso, essa tela foi projetada para ser intuitiva e funcional, priorizando a facilidade de uso e garantindo que o processo de configuração seja acessível mesmo para usuários com pouca experiência técnica. Isso assegura que o sistema esteja pronto para operação em poucos passos, promovendo uma experiência prática e eficiente desde o início.
+
+\begingroup
+\small\setlength{\parindent}{0pt}
+\sepep
+\noindent\textbf{Rota:} \ep{/parking}\par\vspace{4pt}
+\endgroup
+Essa rota é responsável por exibir, em tempo real, o status das vagas de estacionamento, utilizando o protocolo WebSocket para receber e atualizar continuamente as informações sobre os estados das vagas. Essa abordagem permite aos usuários monitorarem a ocupação das vagas com alta precisão e rapidez, eliminando a necessidade de recarregar a página manualmente.
+
+\figura{fig39.png}{0.9}{Tela de estados das vagas da interface web}{f39}{Imagem dos Autores.}
+
+Na interface dessa rota, as vagas são representadas por quadrados que indicam visualmente seu estado atual. Cada mudança no status de uma vaga, como ativação, desocupação ou ocupação, resulta em uma atualização dinâmica e específica, alterando apenas o estado da vaga modificada. Essa atualização seletiva otimiza o desempenho do sistema, garantindo que as informações sejam exibidas de forma eficiente e em tempo real, proporcionando uma experiência de usuário fluida e confiável.
+
+Além disso, a interface foi projetada para ser intuitiva e de fácil compreensão, permitindo que usuários visualizem rapidamente a disponibilidade das vagas e acompanhem alterações com clareza.
+
+\begingroup
+\small\setlength{\parindent}{0pt}
+\sepep
+\noindent\textbf{Rota:} \ep{/parking/[id]}\par\vspace{4pt}
+\endgroup
+Essa rota é responsável por gerenciar e atualizar os dados de utilização do dispositivo, especificamente o ciclo de trabalho e a porcentagem de acerto. Por meio dela, é possível acessar as informações já existentes sobre o dispositivo e, caso necessário, realizar alterações para ajustar seu funcionamento ou calibrar sua precisão.
+
+\figura{fig40.png}{0.9}{Tela de modificação dos dados de utilização do dispositivo}{f40}{Imagem dos Autores.}
+
+Essa funcionalidade é essencial para garantir que o dispositivo opere de forma otimizada, adaptando-se às necessidades do sistema e às condições do ambiente. A rota permite não apenas a visualização dos dados atuais, mas também a sua modificação, proporcionando flexibilidade e controle sobre o comportamento do dispositivo. Dessa forma, é possível manter um alto nível de eficiência e precisão no monitoramento das vagas de estacionamento, garantindo que o sistema funcione de maneira confiável e alinhada às expectativas do usuário.
+
+\begingroup
+\small\setlength{\parindent}{0pt}
+\sepep
+\noindent\textbf{Rota:} \ep{/about_us}\par\vspace{4pt}
+\endgroup
+A rota ``Sobre Nós'' fornece informações detalhadas sobre os desenvolvedores e a equipe responsável pelo projeto, destacando os integrantes e seus respectivos papéis. Esse espaço tem como objetivo oferecer transparência sobre os profissionais envolvidos na criação da solução, proporcionando aos usuários uma visão clara de quem está por trás do desenvolvimento do sistema.
+
+Além da apresentação da equipe, essa rota também oferece uma visão geral do projeto, explicando sua proposta, os desafios que busca solucionar e os benefícios oferecidos. Dessa forma, futuros usuários podem compreender facilmente o propósito da solução e seu funcionamento, tornando a experiência mais acessível e intuitiva para novos interessados.
+
+\figura{fig41.png}{0.9}{Tela sobre os desenvolvedores do projeto na interface web}{f41}{Imagem dos Autores.}
+
+% ------------------------------------------------------------
+\chapter{RESULTADOS OBTIDOS}
+% ------------------------------------------------------------
+Este capítulo apresenta os resultados obtidos a partir da implementação e testes do sistema proposto. Foram conduzidos testes de integração abrangendo o hardware desenvolvido, o firmware implementado e o software, garantindo a funcionalidade de todas as partes do sistema. As avaliações demonstram a eficiência da comunicação entre os dispositivos e software, a confiabilidade no sistema de detecção de presença, a rapidez na atualização de uma vaga, e a correta operação dos mecanismos de descoberta e controle.
+
+Na Figura~\ref{f42}, é possível observar a rede Wi-Fi criada pelo controlador de borda, permitindo a conexão do sistema web. Essa rede temporária possibilita que o sistema acesse a interface de configuração e defina os parâmetros de conexão do dispositivo.
+
+\figura{fig42.jpg}{0.32}{Rede do IR Parking}{f42}{Imagem dos Autores.}
+
+Já na Figura~\ref{f43}, é apresentada a tela de configuração de rede, onde o usuário pode inserir o SSID e a senha da rede final desejada. Esses dados são então enviados ao dispositivo, que se conecta automaticamente à rede configurada.
+
+\figura{fig43.jpg}{0.4}{Tela de Configuração de Rede}{f43}{Imagem dos Autores.}
+
+Após a conexão, o dispositivo inicia o anúncio do seu serviço via mDNS, permitindo que o sistema web o detecte automaticamente dentro da rede. Para validar esse processo, foi utilizado o aplicativo ``mDNS Discovery'', conforme mostrado na Figura~\ref{f44}. Nessa validação, é possível visualizar o identificador do dispositivo conectado, seu endereço IP na rede, a porta na qual o serviço CoAP está sendo exposto e o tipo de serviço disponibilizado, isso comprova o correto funcionamento do mecanismo de descoberta pelo dispositivo.
+
+A Figura~\ref{f45} ilustra o sistema web utilizando o mecanismo de descoberta de serviço, exibindo o identificador e o endereço IP do dispositivo detectado. Além disso, a interface apresenta alguns dados recebidos via CoAP, confirmando a comunicação bem-sucedida entre o dispositivo e o sistema.
+
+\figura{fig44.png}{0.32}{Serviço mDNS Anunciado pelo Dispositivo}{f44}{Imagem dos Autores.}
+
+\figura{fig45.png}{1.0}{Serviço mDNS Descoberto pelo Web}{f45}{Imagem dos Autores.}
+
+Com isso, a interface web se comunica exclusivamente por meio da API CoAP do controlador de borda, permitindo a obtenção de informações como estado das vagas, potência do emissor e porcentagem de acerto dos dispositivos. O controlador de borda, por sua vez, processa as requisições e atualiza continuamente os dados no sistema, garantindo a sincronização em tempo real entre o dispositivo físico e o painel de controle web. Esse mecanismo assegura uma interação eficiente e confiável, fundamental para o funcionamento do sistema.
+
+Nas Figuras~\ref{f46} e~\ref{f47}, é possível observar o funcionamento do sistema com dois protótipos, sendo um configurado como controlador de borda e o outro como trabalhador. A interface web também está em operação, refletindo o estado das vagas em tempo real.
+
+Na Figura~\ref{f46}, o dashboard exibe ambas as vagas desocupadas, representadas na cor verde. Já na Figura~\ref{f47}, um dos protótipos está detectando presença, utilizando uma mão como anteparo para a luz infravermelha. Essa detecção é imediatamente refletida no sistema web, que atualiza o status da primeira vaga para ocupada, representada na cor vermelha.
+
+\figura{fig46.jpg}{0.65}{Sistema Integrado}{f46}{Imagem dos Autores.}
+
+\figura{fig47.jpg}{0.65}{Resposta Síncrona do Sistema}{f47}{Imagem dos Autores.}
+
+% ------------------------------------------------------------
+\chapter{TRABALHOS FUTUROS}
+% ------------------------------------------------------------
+Este capítulo apresenta possíveis melhorias e evoluções para o sistema desenvolvido, visando otimizar seu desempenho, reduzir custos e aprimorar sua funcionalidade. As propostas abrangem desde modificações no hardware até aperfeiçoamentos na comunicação e segurança do software, tornando o sistema mais eficiente, seguro e escalável. Assim proporcionando uma melhor experiência aos usuários e facilitando sua adoção em diferentes cenários.
+
+\section{Substituição do Módulo de Desenvolvimento}
+Na versão atual do projeto, foi utilizado o módulo de desenvolvimento ESP32 DevKit V1, que foi diretamente encaixado na PCI. Essa escolha facilitou a prototipagem e os testes, permitindo ajustes rápidos durante o desenvolvimento. No entanto, uma possível melhoria para versões futuras seria substituir o módulo pelo próprio microcontrolador ESP32, soldado diretamente na placa.
+
+Essa alteração reduziria significativamente o custo de produção, uma vez que eliminaria a necessidade de um módulo de desenvolvimento completo. No entanto, exigiria a adição de circuitos complementares na PCI para garantir a integração adequada do microcontrolador, incluindo reguladores de tensão, circuitos de programação e componentes de suporte. Apesar do aumento na complexidade do design da placa, essa abordagem resultaria em um dispositivo mais compacto, otimizado e econômico para produção em larga escala.
+
+\section{Versões de PCI para Controlador e Trabalhador}
+Uma melhoria importante para a evolução do projeto é a especialização do design da PCI de acordo com a função de cada dispositivo. Atualmente, o sistema segue uma arquitetura controlador-trabalhador, na qual apenas o controlador de borda implementa funções de conexão Wi-Fi e comunicação CoAP, enquanto os trabalhadores apenas interagem localmente com o barramento de comunicação. Dessa forma, não há necessidade de que todos os dispositivos possuam capacidade de conexão com a internet.
+
+Com isso em mente, uma otimização viável seria diferenciar o hardware dos trabalhadores, utilizando um microcontrolador mais econômico e menos robusto, como modelos da família STM, em suas PCIs. Já o controlador de borda permaneceria com um microcontrolador mais completo, como o ESP32, para gerenciar a comunicação com a rede. Essa abordagem permitiria a criação de dois designs distintos de placas:
+\begin{itemize}
+  \item Placa do controlador de borda: equipada com um microcontrolador com suporte à conectividade de rede e processamento de protocolos de comunicação.
+  \item Placa dos trabalhadores: equipada com um microcontrolador mais simples com suporte aos periféricos necessários, como UART para comunicação e PWM para controle do emissor infravermelho.
+\end{itemize}
+
+Além da economia de recursos, essa separação tornaria o projeto mais escalável, permitindo a implementação de um número maior de trabalhadores sem aumentar significativamente os custos de produção.
+
+\section{Melhoria na Conexão de Rede}
+Para aumentar a robustez do controlador de borda e simplificar sua configuração, uma alternativa viável seria a adição de um conector Ethernet à PCI. Com isso, a comunicação se tornaria mais estável e confiável, eliminando a dependência exclusiva da conectividade Wi-Fi e de sua configuração manual. Essa melhoria permitiria que o sistema operasse de forma mais eficiente em ambientes com alta interferência na rede sem fio ou em cenários onde uma conexão cabeada seja mais segura e preferível.
+
+\section{Revisão no Circuito de Comunicação RS485}
+Conforme discutido anteriormente e ilustrado na Figura~\ref{f30}, foi identificada uma queda de tensão no pino RX da comunicação RS485 do controlador de borda. Esse problema pode comprometer a integridade dos dados transmitidos, resultando em falhas na comunicação. Para mitigar esse efeito, é necessária uma revisão no circuito do CI SN75176A, visando otimizar o desempenho do barramento e reduzir possíveis interferências. Essa melhoria garantirá maior estabilidade na comunicação, especialmente em ambientes com múltiplos dispositivos conectados, assegurando um funcionamento mais confiável do sistema.
+
+\section{Implementação de Login, Senha e Perfis de Usuário}
+Para garantir maior segurança e controle de acesso, propõe-se a implementação de um sistema de autenticação por login e senha, permitindo que apenas usuários autorizados interajam com a interface e os dispositivos conectados. Além de evitar acessos indevidos e alterações não autorizadas, essa medida possibilita a diferenciação de perfis de usuário, tornando a gestão do sistema mais organizada e eficiente.
+
+O software será dividido em dois perfis: administrador e cliente. O administrador terá permissão para atualizar os dados das vagas de estacionamento e gerenciar as configurações do sistema, enquanto o cliente terá acesso apenas à visualização das vagas e seus respectivos estados, sem possibilidade de alteração. Essa abordagem garante a integridade das informações, impedindo modificações indevidas e proporcionando uma experiência mais segura e estruturada para os usuários do sistema.
+
+\section{Desenvolvimento de Identificação da Localização das Vagas}
+Para aprimorar a gestão do estacionamento e fornecer informações mais precisas aos usuários, propõe-se o desenvolvimento de uma tecnologia e um algoritmo para identificação da localização das vagas. Esse sistema permitirá a detecção e registro exato da posição de cada vaga, facilitando sua visualização em um mapa interativo e otimizando a busca pelos usuários.
+
+Além disso, a implementação desse recurso possibilitará a integração com sistemas inteligentes, como reservas de vagas e roteamento eficiente dentro do estacionamento, tornando a experiência mais fluida, organizada e intuitiva. Essa funcionalidade contribuirá para a melhoria na ocupação dos espaços e a redução do tempo de busca por uma vaga disponível.
+
+% ============================================================
+% ELEMENTOS PÓS-TEXTUAIS
+% ============================================================
+\postextual
+\nocite{vishaytsal}
+\bibliography{referencias}
+
+\end{document}
