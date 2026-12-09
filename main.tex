@@ -13,6 +13,7 @@
 \usepackage{indentfirst}
 \usepackage{color}
 \usepackage{graphicx}
+\usepackage{float}                 % opção [H]: figura fica exatamente onde está no código
 \usepackage{fancyvrb}              % blocos de código (JSON)
 \usepackage{enumitem}
 \usepackage{needspace}
@@ -40,7 +41,7 @@
 % ---------- macros auxiliares ----------
 % \figura{arquivo}{largura (fração de \textwidth)}{legenda}{rótulo}{fonte}
 \newcommand{\figura}[5]{%
-  \begin{figure}[htb]
+  \begin{figure}[H]
     \caption{#3}\label{#4}
     \centering
     \includegraphics[width=#2\textwidth]{figuras/#1}
@@ -58,6 +59,7 @@
 \setlrmarginsandblock{3cm}{2cm}{*}
 \setulmarginsandblock{3cm}{2cm}{*}
 \checkandfixthelayout
+\raggedbottom                      % evita esticar o espaço entre parágrafos
 
 \begin{document}
 
@@ -288,7 +290,7 @@ Os resultados dos testes experimentais, conduzidos com os dois tipos de anteparo
 
 \figura{fig12.png}{0.85}{Gráfico de Reflexão nas Duas Cartolinas}{f12}{Imagem dos Autores.}
 
-A Figura~\ref{f10} apresenta uma análise comparativa entre os dois tipos de anteparos testados: claro e escuro. O anteparo claro mostrou um desempenho significativamente superior em termos de reflexão do sinal infravermelho, alcançando distâncias máximas de cerca de 313 cm com \textit{duty cycle} de 50\%. Em contraste, o anteparo escuro teve um alcance reduzido, atingindo aproximadamente 210 cm com o mesmo \textit{duty cycle}. Ao observar os dados é possível calcular que em média a reflexão no anteparo escuro é 60\% da reflexão do anteparo claro para os mesmos valores de \textit{duty cycle}.
+A Figura~\ref{f12} apresenta uma análise comparativa entre os dois tipos de anteparos testados: claro e escuro. O anteparo claro mostrou um desempenho significativamente superior em termos de reflexão do sinal infravermelho, alcançando distâncias máximas de cerca de 313 cm com \textit{duty cycle} de 50\%. Em contraste, o anteparo escuro teve um alcance reduzido, atingindo aproximadamente 210 cm com o mesmo \textit{duty cycle}. Ao observar os dados é possível calcular que em média a reflexão no anteparo escuro é 60\% da reflexão do anteparo claro para os mesmos valores de \textit{duty cycle}.
 
 % ======================== 3.2 ========================
 \section{Desenvolvimento do Protótipo na PCI}
@@ -347,7 +349,7 @@ O módulo DevKit V1 foi alocado na parte inferior da placa, juntamente com os co
 
 As figuras presentes na imagem~\ref{f21} representam, respectivamente, as camadas superior (\textit{top layer}) e inferior (\textit{bottom layer}) da placa de circuito impresso (PCI) em 3D, desenvolvida para o projeto. Essas imagens foram exportadas do Altium e fornecem uma visão detalhada do layout e da disposição dos componentes, como os LEDs infravermelhos, o receptor, o módulo do microcontrolador e os conectores.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \caption{Placas em 3D}\label{f21}
   \centering
   \includegraphics[width=0.42\textwidth]{figuras/fig21a.jpg}\hspace{0.04\textwidth}%
@@ -364,7 +366,7 @@ Os arquivos Gerber, que contêm as informações detalhadas de cada camada da PC
 
 Durante o processo de fresagem, a placa revestida com uma camada de cobre foi posicionada na máquina, e a ProtoMat C30 utilizou ferramentas de corte de alta precisão para remover seletivamente as áreas de cobre indesejadas, criando as trilhas e \textit{pads} conforme o projeto desenvolvido no Altium Designer.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \caption{Placas Fabricadas}\label{f22}
   \centering
   \includegraphics[width=0.42\textwidth]{figuras/fig22a.jpg}\hspace{0.04\textwidth}%
@@ -374,7 +376,7 @@ Durante o processo de fresagem, a placa revestida com uma camada de cobre foi po
 
 Com a PCI devidamente fabricada, foi realizada a montagem completa da placa, garantindo que todos os componentes planejados fossem corretamente posicionados, conectados e soldados nas trilhas do circuito impresso. Esse processo assegurou a integridade das conexões elétricas e a fixação adequada dos elementos, resultando em um conjunto funcional e alinhado com o design projetado. A Figura~\ref{f23} mostra a placa finalizada, com todos os componentes montados.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \caption{Placas Montadas}\label{f23}
   \centering
   \includegraphics[width=0.42\textwidth]{figuras/fig23a.jpg}\hspace{0.04\textwidth}%
