@@ -4,7 +4,7 @@
 % Classe: abntex2 (normas ABNT)
 % Compilar: latexmk -pdf main.tex   (ou pdflatex + bibtex + pdflatex x2)
 % ============================================================
-\documentclass[12pt, openright, oneside, a4paper, brazil]{abntex2}
+\documentclass[12pt, openright, oneside, a4paper, english, brazil]{abntex2}
 
 \usepackage{times}                 % fonte Times (padrão ABNT)
 \usepackage[T1]{fontenc}
@@ -154,6 +154,16 @@ Este trabalho apresenta o desenvolvimento de um sistema de estacionamento inteli
 
 \vspace{\onelineskip}
 \noindent\textbf{Palavras-chave}: Sistema de estacionamento inteligente; Sensor infravermelho; Dashboard web; IoT; Placa de circuito impresso (PCI).
+\end{resumo}
+
+% ---------- Abstract ----------
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+This work presents the development of a smart parking system based on the detection of reflected infrared light and integrated with a web dashboard for real-time monitoring of parking spaces. Different circuits and algorithms were tested on a breadboard to assess the sensor's ability to detect light and dark surfaces, which simulated vehicles. The results showed that light surfaces reflect the signal better, while dark ones significantly reduce the sensor response but can still be reliably identified. Based on this prototype, a printed circuit board and a 3D-printed case were designed. The final version uses the DOIT ESP32 DevKit V1 development board, equipped with the ESP-WROOM-32 microcontroller, which offers several built-in features, such as programming via micro USB. The firmware was written in the PlatformIO IDE, within VSCode, using the ESP-IDF framework and the FreeRTOS real-time operating system. Detection relies on infrared emitters and receivers, with pulse width modulation (PWM) to control the intensity of the emitting LED. The devices communicate over RS485, in a bus topology, through RJ45 connectors. The connection to the web adopts the Constrained Application Protocol (CoAP), implemented with a communication API and a notification system. An IoT-based web application was also created, using Next.js and a Node.js server, to manage the configuration of the edge controller via Wi-Fi and to inform users about parking space occupancy on an intuitive dashboard. The application receives data through the API and uses WebSocket to update it, so that all users can follow it in real time from a central server. The interface, built with Tailwind CSS, is responsive and adapts to different screens, including those of smartphones.
+
+\vspace{\onelineskip}
+\noindent\textbf{Keywords}: Smart parking system; Infrared sensor; Web dashboard; IoT; Printed circuit board (PCB).
+\end{otherlanguage*}
 \end{resumo}
 
 % ---------- Sumário ----------
@@ -902,9 +912,15 @@ Na Figura~\ref{f46}, o dashboard exibe as duas vagas desocupadas, em verde. Já 
 \figura{fig47.jpg}{0.65}{Resposta Síncrona do Sistema}{f47}{Imagem dos Autores.}
 
 % ------------------------------------------------------------
-\chapter{TRABALHOS FUTUROS}
+\chapter[CONCLUSÃO E TRABALHOS FUTUROS]{CONCLUSÃO E \newline TRABALHOS FUTUROS}
 % ------------------------------------------------------------
-Este capítulo propõe melhorias para otimizar o desempenho, reduzir custos e ampliar as funcionalidades do sistema. As sugestões vão de modificações no hardware a aperfeiçoamentos na comunicação e na segurança do software, com vistas a torná-lo mais escalável, melhorar a experiência dos usuários e facilitar sua adoção em diferentes cenários.
+Este trabalho resultou em um sistema de estacionamento inteligente que identifica a ocupação das vagas pela reflexão de luz infravermelha, sinaliza o estado de cada uma com um LED RGB e apresenta essas informações em um dashboard web. O desenvolvimento partiu de experimentos na protoboard e chegou a uma placa de circuito impresso própria, acondicionada em uma case impressa em 3D, com firmware modular e uma aplicação web integrada. Dessa forma, os objetivos propostos foram alcançados.
+
+Nos testes em protoboard, o sensor atingiu cerca de 313 cm com o anteparo claro e 210 cm com o escuro, ambos com \textit{duty cycle} de 50\%, indicando que a solução é viável mesmo diante de superfícies pouco reflexivas. Já os ensaios com os dois protótipos em PCI confirmaram a comunicação via RS485, a descoberta do controlador de borda por mDNS, a troca de dados por CoAP e a atualização das vagas em tempo real no dashboard.
+
+Algumas limitações, porém, devem ser consideradas. O alcance foi medido apenas na protoboard e ainda precisa ser avaliado na versão final, com os três LEDs e a case. Os testes integrados envolveram somente dois dispositivos, e identificou-se uma queda de tensão no pino RX da comunicação RS485.
+
+A partir dessas limitações e das oportunidades de reduzir custos e ampliar funcionalidades, são propostos a seguir alguns trabalhos futuros. As sugestões vão de modificações no hardware a aperfeiçoamentos na comunicação e na segurança do software, com vistas a tornar o sistema mais escalável, melhorar a experiência dos usuários e facilitar sua adoção em diferentes cenários.
 
 \section{Substituição do Módulo de Desenvolvimento}
 A versão atual utiliza o módulo de desenvolvimento ESP32 DevKit V1 encaixado diretamente na PCI, escolha que facilitou a prototipagem e permitiu ajustes rápidos. Em versões futuras, o módulo poderia ser substituído pelo próprio microcontrolador ESP32, soldado na placa.
