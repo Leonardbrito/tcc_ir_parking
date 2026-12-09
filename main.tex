@@ -25,7 +25,7 @@
 \titulo{IR PARKING: SISTEMA DE VAGAS DE ESTACIONAMENTO}
 \autor{ANTONIO LEONARDO BRITO DE SOUZA \\ PAULO VICTOR COSMO BATISTA \\ YURI MATEUS SANTIAGO}
 \local{FORTALEZA}
-\data{2024}
+\data{2025}
 \orientador{Prof. Me. Anaxágoras Maia Girão}
 \instituicao{INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DO CEARÁ \\ IFCE CAMPUS FORTALEZA \\ ENGENHARIA DE COMPUTAÇÃO}
 \tipotrabalho{Trabalho de Conclusão de Curso}
@@ -169,17 +169,19 @@ Este trabalho apresenta o desenvolvimento de um sistema de estacionamento inteli
 % ------------------------------------------------------------
 \chapter{INTRODUÇÃO}
 % ------------------------------------------------------------
-A automação de estacionamentos têm sido amplamente explorada por meio de diferentes tecnologias, como sensores ultrassônicos e câmeras, que monitoram a ocupação das vagas. No entanto, essas soluções apresentam desafios significativos, como alto custo de implementação, maior consumo de energia e necessidade frequente de manutenção. Segundo \citeonline{assumpcao2024}, sensores ultrassônicos possuem limitações de alcance, especialmente em grandes estacionamentos, e cada vaga necessita de um sensor individual, o que aumenta os custos e dificulta a escalabilidade. Ademais, esses sensores podem sofrer degradação devido a variações ambientais e exigem calibração periódica. Já os sistemas baseados em câmeras, conforme apontado por \citeonline{assumpcao2024}, demandam um investimento inicial maior em equipamentos, além da necessidade de uma equipe qualificada para implementação e manutenção. Além disso, exigem alto poder de processamento e são suscetíveis a interferências causadas por condições de iluminação adversas.
+A automação de estacionamentos tem sido amplamente explorada com diferentes tecnologias, como sensores ultrassônicos e câmeras, que monitoram a ocupação das vagas. Essas soluções, no entanto, apresentam desafios significativos: alto custo de implementação, maior consumo de energia e necessidade frequente de manutenção.
 
-Diante dessas limitações, este trabalho propõe uma abordagem inovadora para a detecção de vagas, utilizando um sensor baseado na reflexão de luz infravermelha. Esse sistema se destaca por sua eficiência, baixo custo e maior confiabilidade operacional, reduzindo significativamente a necessidade de manutenção. Para mais, a comunicação entre os sensores é realizada por meio de uma arquitetura controlador-trabalhador, na qual apenas o dispositivo controlador de borda coordena as atualizações de todas as vagas conectadas a ele. Dessa forma, somente esse dispositivo precisa estar conectado à rede, centralizando as informações e otimizando a infraestrutura do sistema.
+Segundo \citeonline{assumpcao2024}, os sensores ultrassônicos têm alcance limitado, especialmente em áreas extensas, e precisam ser instalados individualmente em cada vaga, o que encarece o projeto e dificulta a escalabilidade. Eles também podem se degradar com variações ambientais e requerem calibração periódica. Já os sistemas baseados em câmeras, conforme \citeonline{assumpcao2024}, demandam um investimento inicial mais elevado em equipamentos, além de profissionais qualificados para instalá-los e mantê-los. Exigem, ainda, grande capacidade de processamento e são suscetíveis a condições adversas de iluminação.
+
+Diante dessas limitações, este trabalho propõe uma abordagem inovadora, baseada na reflexão de luz infravermelha, para identificar vagas ocupadas. A proposta se destaca pela eficiência, pelo baixo custo e pela maior confiabilidade operacional, além de reduzir significativamente as intervenções de manutenção. Os sensores se comunicam segundo uma arquitetura controlador-trabalhador, na qual um único dispositivo, o controlador de borda, coordena as atualizações de todas as vagas a ele conectadas. Como só esse equipamento precisa de acesso à rede, as informações ficam centralizadas e a infraestrutura é otimizada. A Figura~\ref{f01} resume esse arranjo.
 
 \figura{fig01.png}{1.0}{Fluxograma do Sistema}{f01}{Imagem dos Autores.}
 
-Cada dispositivo consiste em um LED emissor e um receptor infravermelho, que operam por meio do princípio da reflexão: o feixe de luz infravermelha emitido reflete na superfície de um veículo estacionado e retorna ao receptor, permitindo a detecção da presença do automóvel. \citeonline{abdkadir2020} argumentam que um dispositivo que dispõe de um emissor e receptor infravermelho é o sensor que mais se encaixa para a detecção de presença de veículos em ambientes fechados. Além disso, o sistema conta com um LED RGB, que fornece uma indicação visual do status da vaga: quando a vaga está ocupada, o LED exibe a cor vermelha e quando livre, exibe a cor verde, facilitando a identificação das vagas disponíveis.
+Cada dispositivo é composto por um LED emissor e um receptor infravermelho. Quando há um carro estacionado, o feixe emitido atinge a superfície do veículo e é refletido de volta, o que sinaliza sua presença. \citeonline{abdkadir2020} argumentam que esse tipo de sensor é o mais adequado para detectar automóveis em ambientes fechados. Um LED RGB complementa o conjunto e indica visualmente o estado da vaga: vermelho para ocupada e verde para livre, facilitando a localização dos espaços disponíveis.
 
-Os dispositivos são distribuídos nas vagas de estacionamento e conectados por meio de uma rede RS485, garantindo comunicação e alimentação eficiente entre os dispositivos. O dispositivo controlador de borda atua como um nó de comunicação com a web, utilizando o protocolo CoAP (\textit{Constrained Application Protocol}) para enviar os dados coletados de todos os dispositivos a um dashboard online. Dessa forma, o sistema permite o monitoramento remoto da ocupação do estacionamento, proporcionando uma solução de baixo custo e fácil implementação para a gestão inteligente de vagas.
+Os dispositivos são distribuídos pelo estacionamento e interligados por uma rede RS485, que garante a troca de dados e o fornecimento de energia entre eles. O controlador de borda atua como ponte com a web: usando o protocolo CoAP (\textit{Constrained Application Protocol}), envia as leituras de todas as unidades a um dashboard online. Assim, a ocupação pode ser acompanhada remotamente por meio de uma solução de fácil implementação.
 
-O sistema web é composto por um dashboard interativo que exibe informações em tempo real, recebidas diretamente do dispositivo IoT (controlador de borda). Esse controlador IoT é responsável por monitorar, processar e transmitir dados dos sensores e dispositivos conectados, garantindo atualizações contínuas e uma visualização dinâmica para o usuário. Além do monitoramento em tempo real, o dashboard permite a configuração remota e personalizada dos dispositivos do sistema por meio de uma API de comunicação, possibilitando ajustes operacionais de forma intuitiva e eficiente. Dessa maneira, o sistema não apenas otimiza a gestão da infraestrutura monitorada, mas também fortalece sua integração com a Internet das Coisas (IoT), proporcionando controle total e monitoramento contínuo em um ambiente conectado.
+O sistema web consiste em um painel interativo que exibe, em tempo real, as informações recebidas do controlador de borda. Este funciona como um nó de Internet das Coisas (IoT), responsável por monitorar, processar e transmitir os dados dos sensores e demais componentes ligados a ele. A interface também permite que o usuário, por intermédio de uma API de comunicação, ajuste à distância as configurações de cada unidade, de forma personalizada e intuitiva. Com isso, o projeto aprimora a gestão da estrutura monitorada e fortalece sua integração com a IoT.
 
 % ------------------------------------------------------------
 \chapter{OBJETIVOS}
@@ -234,7 +236,7 @@ Durante essa fase, foram conduzidos experimentos para avaliar o desempenho do si
 Todos esses passos foram fundamentais para o aprimoramento do sistema e serviram de base para a transição do protótipo na protoboard para o desenvolvimento da PCI. A seguir, são apresentados os detalhes de cada uma dessas etapas.
 
 \subsection{Estudo do Receptor Infravermelho}
-O receptor infravermelho escolhido para o projeto foi o TSOP4838, um sensor amplamente utilizado em aplicações de comunicação sem fio por infravermelho, como controles remotos e sensores de proximidade. Esse módulo integrado possui um fotodiodo, um amplificador e um circuito de demodulação, permitindo a detecção eficiente de sinais IR modulados \cite{vishaytsop}.
+O receptor infravermelho escolhido para o projeto foi o TSOP4838 (Figura~\ref{f02}), um sensor amplamente utilizado em aplicações de comunicação sem fio por infravermelho, como controles remotos e sensores de proximidade. Esse módulo integrado possui um fotodiodo, um amplificador e um circuito de demodulação, permitindo a detecção eficiente de sinais IR modulados \cite{vishaytsop}.
 
 Sua operação é baseada na recepção de sinais modulados na frequência de 38 kHz, filtrando interferências indesejadas e aceitando apenas pulsos de luz infravermelha nessa frequência, garantindo maior precisão e confiabilidade na detecção.
 
@@ -248,32 +250,32 @@ O emissor infravermelho selecionado para o projeto foi o LED TSAL6200, ilustrado
 Para controlar a transmissão do sinal na frequência de 38 kHz, foi utilizada a técnica de modulação por largura de pulso (\textit{Pulse Width Modulation} -- PWM). Segundo \citeonline{pramod2023}, o PWM consiste na geração de um sinal periódico, geralmente quadrado, em que a duração do estado ativo (nível lógico alto) é ajustada em relação ao período total do sinal. Esse ajuste, conhecido como \textit{duty cycle}, permite a regulação da potência média fornecida ao LED, possibilitando o controle do alcance do sinal infravermelho. Essa técnica é amplamente empregada em eletrônica e engenharia para o controle eficiente de potência em diversas aplicações, como acionamento de motores, ajuste de brilho de LEDs e regulação térmica em resistores.
 
 \subsection{Construção do Primeiro Circuito da Protoboard}
-Inicialmente, o sistema foi projetado para operar com uma alimentação de 5V para o LED infravermelho, permitindo que uma corrente maior do que a fornecida diretamente pelo ESP fosse entregue ao emissor. Essa abordagem visava aumentar o alcance da emissão do sinal infravermelho. Para isso, foi utilizado um transistor Darlington TIP122 no circuito, atuando como uma chave eletrônica para controlar o acionamento do LED. Enquanto isso, o receptor TSOP4838 foi alimentado diretamente com 3,3V, enviando o sinal processado ao microcontrolador ESP.
+Inicialmente, o sistema foi projetado para operar com uma alimentação de 5V para o LED infravermelho, permitindo que uma corrente maior do que a fornecida diretamente pelo ESP fosse entregue ao emissor. Essa abordagem visava aumentar o alcance da emissão do sinal infravermelho. Para isso, foi utilizado um transistor Darlington TIP122 no circuito, atuando como uma chave eletrônica para controlar o acionamento do LED. Enquanto isso, o receptor TSOP4838 foi alimentado diretamente com 3,3V, enviando o sinal processado ao microcontrolador ESP. Essa primeira montagem é apresentada na Figura~\ref{f04}.
 
 No entanto, durante os testes iniciais, foi observado um comportamento instável no funcionamento do sensor, com uma quantidade significativa de ruídos interferindo na precisão das leituras. Esses ruídos resultavam em medições inconsistentes e, em alguns casos, na falha na detecção da reflexão infravermelha. Além disso, o alcance do sensor mostrou-se extremamente limitado, mesmo ao testar a reflexão em superfícies altamente reflexivas.
 
 \figura{fig04.png}{0.75}{Primeiro Circuito do Sensor Infravermelho}{f04}{Imagem dos Autores.}
 
 \subsection{Construção do Circuito Final da Protoboard}
-Diante dos problemas observados, foi realizada uma revisão no circuito do sensor infravermelho, o que resultou em ajustes importantes na configuração do sistema. O transistor Darlington TIP122 foi removido, e a alimentação do LED emissor foi reduzida para 3,3V, otimizando o consumo de energia e removendo um componente do circuito. Além disso, foi incorporado um filtro RC no circuito do TSOP4838, conforme recomendado na documentação do componente, que fornece um circuito exemplo para mitigar ruídos indesejados. Essas modificações resultaram em um funcionamento mais estável e confiável do sensor, proporcionando medições mais precisas e consistentes, com uma redução significativa nas interferências externas.
+Diante dos problemas observados, foi realizada uma revisão no circuito do sensor infravermelho, o que resultou em ajustes importantes na configuração do sistema. O transistor Darlington TIP122 foi removido, e a alimentação do LED emissor foi reduzida para 3,3V, otimizando o consumo de energia e removendo um componente do circuito. Além disso, foi incorporado um filtro RC no circuito do TSOP4838, conforme recomendado na documentação do componente, que fornece um circuito exemplo para mitigar ruídos indesejados. Essas modificações resultaram em um funcionamento mais estável e confiável do sensor, proporcionando medições mais precisas e consistentes, com uma redução significativa nas interferências externas. A Figura~\ref{f05} mostra o esquema resultante.
 
 \figura{fig05.jpg}{0.75}{Circuito Final da Protoboard}{f05}{Imagem dos Autores.}
 
 \subsection{Desenvolvimento do Envoltório Protetor}
-No circuito montado na protoboard, foi utilizado um tubo termorretrátil para garantir que a luz infravermelha emitida pelo LED não escapasse pelas laterais, assegurando que o receptor apenas captasse a luz refletida. Durante os testes, observou-se que qualquer variação na angulação entre o LED e o receptor afetava consideravelmente a distância de reflexão, comprometendo a repetibilidade dos testes. Para resolver essa questão, foi desenvolvido um envoltório que isolou os sensores e os posicionou de forma fixa, mantendo um ângulo de reflexão constante. Isso permitiu a realização de testes mais precisos e repetíveis, garantindo maior confiabilidade nos resultados obtidos.
+No circuito montado na protoboard (Figura~\ref{f06}), foi utilizado um tubo termorretrátil para garantir que a luz infravermelha emitida pelo LED não escapasse pelas laterais, assegurando que o receptor apenas captasse a luz refletida. Durante os testes, observou-se que qualquer variação na angulação entre o LED e o receptor afetava consideravelmente a distância de reflexão, comprometendo a repetibilidade dos testes. Para resolver essa questão, foi desenvolvido um envoltório (Figura~\ref{f07}) que isolou os sensores e os posicionou de forma fixa, mantendo um ângulo de reflexão constante. Isso permitiu a realização de testes mais precisos e repetíveis, garantindo maior confiabilidade nos resultados obtidos.
 
 \figura{fig06.jpg}{0.7}{Circuito Montado na Protoboard}{f06}{Imagem dos Autores.}
 
 \figura{fig07.png}{0.55}{Envoltório para o Emissor e Receptor}{f07}{Imagem dos Autores.}
 
-O envoltório foi projetado utilizando o Fusion, um software CAD (\textit{Computer-Aided Design}) desenvolvido pela Autodesk. O Fusion integra diversas ferramentas de design, engenharia e fabricação, permitindo a criação de modelos tridimensionais precisos e detalhados \cite{autodesk}. O envoltório foi impresso em uma impressora 3D de filamento, utilizando 100\% de preenchimento. Essa decisão foi tomada após observar que, com preenchimentos menores, o receptor conseguia detectar o emissor através do envoltório, comprometendo os testes. O preenchimento total garantiu uma barreira sólida, evitando interferências e assegurando a confiabilidade das medições.
+O envoltório foi projetado utilizando o Fusion, um software CAD (\textit{Computer-Aided Design}) desenvolvido pela Autodesk. O Fusion integra diversas ferramentas de design, engenharia e fabricação, permitindo a criação de modelos tridimensionais precisos e detalhados \cite{autodesk}. O envoltório foi impresso em uma impressora 3D de filamento, utilizando 100\% de preenchimento. Essa decisão foi tomada após observar que, com preenchimentos menores, o receptor conseguia detectar o emissor através do envoltório, comprometendo os testes. O preenchimento total garantiu uma barreira sólida, evitando interferências e assegurando a confiabilidade das medições. A montagem com a peça instalada aparece na Figura~\ref{f08}.
 
 \figura{fig08.jpg}{0.7}{Circuito Montado na Protoboard com Envoltório}{f08}{Imagem dos Autores.}
 
 \subsection{Testes de Reflexão e Validação}
 Com a versão final do protótipo na protoboard construída deu-se início aos testes de reflexão. Nessa fase, o sensor foi estável e os testes foram conduzidos para avaliar sua capacidade de detectar a reflexão do feixe infravermelho em diversas superfícies, com o objetivo de assegurar a precisão e a estabilidade do sistema. As medições realizadas permitiram uma análise detalhada do comportamento do sensor em diferentes condições, possibilitando o ajuste dos parâmetros necessários para otimizar seu desempenho.
 
-Os testes foram realizados utilizando um algoritmo que transmite uma sequência UART composta por 100 caracteres ASCII ``U'' (01010101). Após a emissão, o sistema verificava quantos desses caracteres foram corretamente detectados pelo receptor, permitindo a contagem das reflexões recebidas. Esse padrão possibilita ajustar dinamicamente a quantidade mínima de caracteres ``U'' necessários para que o dispositivo reconheça um sinal refletido como válido, garantindo maior flexibilidade e precisão na detecção do automóvel.
+Os testes foram realizados utilizando um algoritmo que transmite uma sequência UART composta por 100 caracteres ASCII ``U'' (01010101). Após a emissão, o sistema verificava quantos desses caracteres foram corretamente detectados pelo receptor, permitindo a contagem das reflexões recebidas. Esse padrão possibilita ajustar dinamicamente a quantidade mínima de caracteres ``U'' necessários para que o dispositivo reconheça um sinal refletido como válido, garantindo maior flexibilidade e precisão na detecção do automóvel. A Figura~\ref{f09} ilustra esse critério.
 
 \figura{fig09.png}{0.95}{Fluxograma da Taxa de Acerto do Dispositivo}{f09}{Imagem dos Autores.}
 
@@ -301,7 +303,7 @@ Nessa fase, foi projetado um circuito otimizado para integração com o barramen
 Por fim, a PCI foi fabricada e montada, sendo posteriormente encapsulada em uma case impressa em 3D, projetada para proteger os componentes e garantir a fixação adequada do sensor infravermelho e demais elementos do sistema. As etapas detalhadas desse processo são apresentadas a seguir.
 
 \subsection{Implementação do Circuito de Comunicação RS485}
-O circuito integrado SN75176A desempenha um papel fundamental na comunicação do sistema, sendo responsável por implementar a interface RS485. Esse CI opera como um transceptor diferencial, permitindo a transmissão e recepção de dados em um barramento RS485 de forma robusta e confiável. De acordo com a documentação do SN75176A \cite{ti_sn75176}, ele opera em modo \textit{half-duplex}, alternando entre transmissão e recepção no mesmo canal, além de suportar altas taxas de transmissão e oferecer alta imunidade a ruídos, o que contribui para a estabilidade do sistema.
+O circuito integrado SN75176A desempenha um papel fundamental na comunicação do sistema, sendo responsável por implementar a interface RS485 (Figura~\ref{f13}). Esse CI opera como um transceptor diferencial, permitindo a transmissão e recepção de dados em um barramento RS485 de forma robusta e confiável. De acordo com a documentação do SN75176A \cite{ti_sn75176}, ele opera em modo \textit{half-duplex}, alternando entre transmissão e recepção no mesmo canal, além de suportar altas taxas de transmissão e oferecer alta imunidade a ruídos, o que contribui para a estabilidade do sistema.
 
 \figura{fig13.png}{0.9}{Circuito de Comunicação RS485}{f13}{Imagem dos Autores.}
 
@@ -316,9 +318,9 @@ A placa foi projetada no Altium, uma plataforma amplamente utilizada para o desi
 
 \figura{fig14.png}{0.5}{ESP32 DevKit V1}{f14}{Imagem dos Autores.}
 
-Foi utilizado o ESP32 DevKit V1, uma placa de desenvolvimento baseada no microcontrolador ESP32 da Espressif Systems. Esse microcontrolador integra conectividade Wi-Fi e Bluetooth, além de suportar Ethernet e modos de baixo consumo de energia, proporcionando um alto nível de versatilidade para aplicações em Internet das Coisas (IoT). Projetada para avaliar o módulo ESP-WROOM-32, a placa conta com diversas interfaces, incluindo GPIOs configuráveis, UARTs para comunicação serial e pinos de alimentação como Vin (5V) e 3.3V, garantindo compatibilidade com diferentes componentes e sensores utilizados no projeto.
+Foi utilizado o ESP32 DevKit V1 (Figura~\ref{f14}), uma placa de desenvolvimento baseada no microcontrolador ESP32 da Espressif Systems. Esse microcontrolador integra conectividade Wi-Fi e Bluetooth, além de suportar Ethernet e modos de baixo consumo de energia, proporcionando um alto nível de versatilidade para aplicações em Internet das Coisas (IoT). Projetada para avaliar o módulo ESP-WROOM-32, a placa conta com diversas interfaces, incluindo GPIOs configuráveis, UARTs para comunicação serial e pinos de alimentação como Vin (5V) e 3.3V, garantindo compatibilidade com diferentes componentes e sensores utilizados no projeto.
 
-Para melhorar a precisão da detecção e ampliar a área de cobertura do sensor, decidiu-se utilizar três LEDs infravermelhos. Essa configuração permite capturar reflexões em diferentes ângulos, tornando o sistema mais eficiente na identificação da presença de veículos, independentemente de sua posição em relação ao sensor.
+Para melhorar a precisão da detecção e ampliar a área de cobertura do sensor, decidiu-se utilizar três LEDs infravermelhos, ligados conforme a Figura~\ref{f15}. Essa configuração permite capturar reflexões em diferentes ângulos, tornando o sistema mais eficiente na identificação da presença de veículos, independentemente de sua posição em relação ao sensor.
 
 \figura{fig15.png}{0.4}{Circuito dos 3 LEDs Infravermelho}{f15}{Imagem dos Autores.}
 
@@ -326,7 +328,7 @@ O circuito receptor, demonstrado na figura~\ref{f16}, é responsável pela capta
 
 \figura{fig16.jpg}{0.8}{Circuito do Receptor Infravermelho}{f16}{Imagem dos Autores.}
 
-O LED RGB utilizado no projeto é do tipo ânodo comum, ou seja, seu terminal positivo é compartilhado entre as três cores (vermelho, verde e azul) e está conectado ao 3.3V do ESP32. Cada um dos terminais correspondentes às cores (R, G e B) está ligado a um GPIO do ESP32, permitindo o controle individual de cada cor por meio do firmware. Dessa forma, é possível gerar diferentes combinações de cores ajustando os sinais enviados a cada um dos terminais do LED.
+O LED RGB utilizado no projeto (Figura~\ref{f17}) é do tipo ânodo comum, ou seja, seu terminal positivo é compartilhado entre as três cores (vermelho, verde e azul) e está conectado ao 3.3V do ESP32. Cada um dos terminais correspondentes às cores (R, G e B) está ligado a um GPIO do ESP32, permitindo o controle individual de cada cor por meio do firmware. Dessa forma, é possível gerar diferentes combinações de cores ajustando os sinais enviados a cada um dos terminais do LED.
 
 \figura{fig17.jpg}{0.55}{Circuito do LED RGB}{f17}{Imagem dos Autores.}
 
@@ -391,7 +393,7 @@ A case foi projetada de modo a isolar os LEDs e o receptor, evitando que a luz i
 
 Dando continuidade, a case também foi projetada para acomodar a saída do LED RGB junto ao bulbo, permitindo uma visualização clara das cores que indicam o estado da vaga. O LED RGB está integrado de forma a garantir que a luz emitida seja visível de forma eficiente. O design da case assegura que as cores (vermelho, verde ou outra definida) sejam perceptíveis, facilitando a indicação do status da vaga, e com o bulbo do LED devidamente posicionado tem-se uma otimização na visualização do estado da vaga.
 
-As Figuras~\ref{f25} e~\ref{f26} apresentam a case do sensor em duas etapas do desenvolvimento. A primeira exibe o modelo tridimensional projetado no Autodesk Fusion, permitindo a visualização detalhada da estrutura e possibilitando ajustes antes da fabricação. Esse processo de modelagem 3D é essencial para garantir que todos os componentes se encaixem corretamente e que a case atenda aos requisitos mecânicos e eletrônicos do projeto.
+As Figuras~\ref{f24}, \ref{f25} e~\ref{f26} apresentam a case do sensor em duas etapas do desenvolvimento. As duas primeiras exibem o modelo tridimensional projetado no Autodesk Fusion, permitindo a visualização detalhada da estrutura e possibilitando ajustes antes da fabricação. Esse processo de modelagem 3D é essencial para garantir que todos os componentes se encaixem corretamente e que a case atenda aos requisitos mecânicos e eletrônicos do projeto.
 
 \figura{fig24.png}{0.5}{Visão Expandida da Case}{f24}{Imagem dos Autores.}
 
@@ -450,11 +452,11 @@ A emissão do sinal infravermelho é realizada por meio da biblioteca LEDC (\tex
 
 Inicialmente, são configurados três canais do LEDC, um para cada LED emissor, permitindo ajustes individuais de PWM no futuro. Esses canais operam com uma frequência de 38 kHz, assegurando compatibilidade com os receptores infravermelhos utilizados no sistema.
 
-Após a configuração dos canais, o sinal a ser transmitido é gerado. O sistema simula o envio do caractere ``U'' (01010101 em binário) via UART, utilizando uma taxa de transmissão de 2000 \textit{baud}, o que resulta em um tempo de 500 $\mu$s por bit transmitido.
+Após a configuração dos canais, o sinal a ser transmitido é gerado. O sistema simula o envio do caractere ``U'' (01010101 em binário) via UART, utilizando uma taxa de transmissão de 2000 \textit{baud}, o que resulta em um tempo de 500 $\mu$s por bit transmitido. A Figura~\ref{f32} exibe a captura de um desses bits no osciloscópio.
 
 \figura{fig32.png}{0.9}{Envio de 1 Bit nos três LEDs Infravermelho}{f32}{Imagem dos Autores.}
 
-Para simular o envio de um byte via UART, são necessários 8 bits para representar o caractere, acrescidos dos bits de início e fim exigidos pelo protocolo UART, totalizando 10 bits por byte. Isso implica em um tempo de 5 ms para a transmissão de cada byte. Como o sistema transmite um total de 100 bytes por rajada, o tempo total de envio é de 500 ms. O sensor opera em ciclos de 1 segundo, onde 500 ms são dedicados à transmissão dos dados e os 500 ms seguintes ao processamento e análise da recepção do sinal.
+Para simular o envio de um byte via UART, são necessários 8 bits para representar o caractere, acrescidos dos bits de início e fim exigidos pelo protocolo UART, totalizando 10 bits por byte. Isso implica em um tempo de 5 ms para a transmissão de cada byte (Figura~\ref{f33}). Como o sistema transmite um total de 100 bytes por rajada, o tempo total de envio é de 500 ms (Figura~\ref{f34}). O sensor opera em ciclos de 1 segundo, onde 500 ms são dedicados à transmissão dos dados e os 500 ms seguintes ao processamento e análise da recepção do sinal.
 
 \figura{fig33.png}{0.9}{Envio de 1 Byte nos três LEDs Infravermelho}{f33}{Imagem dos Autores.}
 
@@ -740,7 +742,7 @@ Esses dados são então capturados pelo servidor \textit{back-end}, onde passam 
 
 Esse fluxo de comunicação foi projetado para assegurar que os dados sejam tratados de maneira eficiente, com baixa latência e alta disponibilidade, proporcionando uma experiência interativa e responsiva ao usuário final. O dashboard web, por sua vez, foi desenvolvido para oferecer visualizações dinâmicas e em tempo real, permitindo que os usuários monitorem e interajam com os dados de forma simplificada e eficaz.
 
-Abaixo, um diagrama detalhado ilustra o fluxo de comunicação entre os componentes do sistema, destacando as etapas envolvidas no processo e a interação entre as camadas. Essa abordagem garante não apenas a funcionalidade do sistema, mas também sua adaptabilidade a futuras expansões e integrações, consolidando uma solução robusta e alinhada às demandas do projeto.
+O diagrama detalhado da Figura~\ref{f37} ilustra o fluxo de comunicação entre os componentes do sistema, destacando as etapas envolvidas no processo e a interação entre as camadas. Essa abordagem garante não apenas a funcionalidade do sistema, mas também sua adaptabilidade a futuras expansões e integrações, consolidando uma solução robusta e alinhada às demandas do projeto.
 
 \figura{fig37.png}{0.95}{Arquitetura da comunicação com o servidor web}{f37}{Imagem dos Autores.}
 
@@ -825,7 +827,7 @@ Abaixo podemos observar as rotas da aplicação:
 \sepep
 \noindent\textbf{Rota:} \ep{/}\par\vspace{4pt}
 \endgroup
-A rota inicial atua como o ponto de entrada principal do sistema, proporcionando ao usuário uma visão geral do painel e acesso direto às configurações dos dispositivos. Por meio dessa interface, é possível realizar ajustes iniciais, configurar preferências do sistema e navegar facilmente para outras funcionalidades do dashboard.
+A rota inicial atua como o ponto de entrada principal do sistema, proporcionando ao usuário uma visão geral do painel e acesso direto às configurações dos dispositivos. Por meio dessa interface, é possível realizar ajustes iniciais, configurar preferências do sistema e navegar facilmente para outras funcionalidades do dashboard. A Figura~\ref{f38} mostra essa tela.
 
 \figura{fig38.png}{0.9}{Tela inicial de configuração da interface web}{f38}{Imagem dos Autores.}
 
@@ -838,7 +840,7 @@ Além disso, essa tela foi projetada para ser intuitiva e funcional, priorizando
 \sepep
 \noindent\textbf{Rota:} \ep{/parking}\par\vspace{4pt}
 \endgroup
-Essa rota é responsável por exibir, em tempo real, o status das vagas de estacionamento, utilizando o protocolo WebSocket para receber e atualizar continuamente as informações sobre os estados das vagas. Essa abordagem permite aos usuários monitorarem a ocupação das vagas com alta precisão e rapidez, eliminando a necessidade de recarregar a página manualmente.
+Essa rota é responsável por exibir, em tempo real, o status das vagas de estacionamento, utilizando o protocolo WebSocket para receber e atualizar continuamente as informações sobre os estados das vagas. Essa abordagem permite aos usuários monitorarem a ocupação das vagas com alta precisão e rapidez, eliminando a necessidade de recarregar a página manualmente. O resultado pode ser visto na Figura~\ref{f39}.
 
 \figura{fig39.png}{0.9}{Tela de estados das vagas da interface web}{f39}{Imagem dos Autores.}
 
@@ -851,7 +853,7 @@ Além disso, a interface foi projetada para ser intuitiva e de fácil compreens�
 \sepep
 \noindent\textbf{Rota:} \ep{/parking/[id]}\par\vspace{4pt}
 \endgroup
-Essa rota é responsável por gerenciar e atualizar os dados de utilização do dispositivo, especificamente o ciclo de trabalho e a porcentagem de acerto. Por meio dela, é possível acessar as informações já existentes sobre o dispositivo e, caso necessário, realizar alterações para ajustar seu funcionamento ou calibrar sua precisão.
+Essa rota é responsável por gerenciar e atualizar os dados de utilização do dispositivo, especificamente o ciclo de trabalho e a porcentagem de acerto. Por meio dela, é possível acessar as informações já existentes sobre o dispositivo e, caso necessário, realizar alterações para ajustar seu funcionamento ou calibrar sua precisão. Os campos disponíveis para isso estão na Figura~\ref{f40}.
 
 \figura{fig40.png}{0.9}{Tela de modificação dos dados de utilização do dispositivo}{f40}{Imagem dos Autores.}
 
@@ -862,7 +864,7 @@ Essa funcionalidade é essencial para garantir que o dispositivo opere de forma 
 \sepep
 \noindent\textbf{Rota:} \ep{/about_us}\par\vspace{4pt}
 \endgroup
-A rota ``Sobre Nós'' fornece informações detalhadas sobre os desenvolvedores e a equipe responsável pelo projeto, destacando os integrantes e seus respectivos papéis. Esse espaço tem como objetivo oferecer transparência sobre os profissionais envolvidos na criação da solução, proporcionando aos usuários uma visão clara de quem está por trás do desenvolvimento do sistema.
+A rota ``Sobre Nós'' (Figura~\ref{f41}) fornece informações detalhadas sobre os desenvolvedores e a equipe responsável pelo projeto, destacando os integrantes e seus respectivos papéis. Esse espaço tem como objetivo oferecer transparência sobre os profissionais envolvidos na criação da solução, proporcionando aos usuários uma visão clara de quem está por trás do desenvolvimento do sistema.
 
 Além da apresentação da equipe, essa rota também oferece uma visão geral do projeto, explicando sua proposta, os desafios que busca solucionar e os benefícios oferecidos. Dessa forma, futuros usuários podem compreender facilmente o propósito da solução e seu funcionamento, tornando a experiência mais acessível e intuitiva para novos interessados.
 
